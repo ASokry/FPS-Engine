@@ -424,3 +424,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# FreeType build output (a .dll and .lib currently get through)
+engine/thirdparty/freetype-2.14.1/objs/
+
+# Keep 3D models; *.obj is ignored as compiler output
+!assets/**/*.obj
