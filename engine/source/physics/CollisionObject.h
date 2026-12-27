@@ -5,6 +5,7 @@
 namespace eng
 {
 	class IContactListener;
+	class GameObject;
 
 	enum class CollisionObjectType
 	{
@@ -20,11 +21,15 @@ namespace eng
 		void AddContactListener(IContactListener* listener);
 		void RemoveContactListener(IContactListener* listener);
 
+		void SetOwner(GameObject* owner);
+		GameObject* GetOwner() const;
+
 	protected:
 		void DispatchContactEvent(CollisionObject* obj, const glm::vec3& pos, const glm::vec3& norm);
 
 		CollisionObjectType m_collisionObjectType;
 		std::vector<IContactListener*> m_contactListeners;
+		GameObject* m_owner = nullptr;
 
 		friend class PhysicsManager;
 	};

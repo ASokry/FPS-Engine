@@ -54,6 +54,8 @@ set(PROJECT_SOURCE_FILES
   source/scene/components/AudioListenerComponent.cpp
   source/scene/components/SpriteComponent.h
   source/scene/components/SpriteComponent.cpp
+  source/scene/components/InteractionComponent.h
+  source/scene/components/InteractionComponent.cpp
   source/scene/components/ui/UIElementComponent.h
   source/scene/components/ui/UIElementComponent.cpp
   source/scene/components/ui/CanvasComponent.h

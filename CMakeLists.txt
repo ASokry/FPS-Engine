@@ -12,6 +12,8 @@ set(PROJECT_SOURCE_FILES
   source/Player.cpp
   source/Bullet.h
   source/Bullet.cpp
+  source/Grenade.h
+  source/Grenade.cpp
   source/JumpPlatform.h
   source/JumpPlatform.cpp
 )

@@ -62,6 +62,44 @@
           ]
         },
         {
+          "name": "FragGrenade",
+          "type": "Grenade",
+          "GrenadeName": "FragGrenade",
+          "position": {
+            "x": 0,
+            "y": 4,
+            "z": 0
+          },
+          "components": [
+            {
+              "type": "MeshComponent",
+              "mesh": {
+                "type": "sphere",
+                "r": 0.2
+              },
+              "material": {
+                "path": "materials/bullet.mat"
+              }
+            },
+            {
+              "type": "PhysicsComponent",
+              "collider": {
+                "type": "sphere",
+                "r": 0.2
+              },
+              "body": {
+                "mass": 10,
+                "friction": 0.1,
+                "type": "dynamic"
+              }
+            },
+            {
+              "type": "InteractionComponent",
+              "text": "Pick Up"
+            }
+          ]
+        },
+        {
           "name": "Ground",
           "position": {
             "x": 0,

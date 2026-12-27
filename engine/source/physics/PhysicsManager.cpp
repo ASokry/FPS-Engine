@@ -100,4 +100,28 @@ namespace eng
 	{
 		return m_world.get();
 	}
+
+	GameObject* PhysicsManager::Raycast(const glm::vec3& from, const glm::vec3& to)
+	{
+		if (!m_world)
+		{
+			return nullptr;
+		}
+
+		const btVector3 start(from.x, from.y, from.z);
+		const btVector3 end(to.x, to.y, to.z);
+
+		btCollisionWorld::ClosestRayResultCallback hit(start, end);
+		// ignore the player's own body
+		hit.m_collisionFilterMask = btBroadphaseProxy::AllFilter & ~btBroadphaseProxy::CharacterFilter;
+		m_world->rayTest(start, end, hit);
+
+		if (!hit.hasHit())
+		{
+			return nullptr;
+		}
+
+		auto object = static_cast<CollisionObject*>(hit.m_collisionObject->getUserPointer());
+		return object ? object->GetOwner() : nullptr;
+	}
 }

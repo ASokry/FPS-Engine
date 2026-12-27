@@ -44,13 +44,26 @@ namespace eng
 
 		static std::shared_ptr<Scene> Load(const std::string& path);
 
+		GameObject* SpawnPrefab(const std::string& path, const glm::vec3& position,
+			const glm::quat& rotation, GameObject* parent = nullptr);
+
+		template<typename T>
+		T* SpawnPrefab(const std::string& path, const glm::vec3& position,
+			const glm::quat& rotation, GameObject* parent = nullptr)
+		{
+			return dynamic_cast<T*>(SpawnPrefab(path, position, rotation, parent));
+		}
+
 	private:
 		void CollectLightsRecursive(GameObject* obj, std::vector<LightData>& out);
-		void LoadObject(const nlohmann::json& jsonObject, GameObject* parent);
+		GameObject* LoadObject(const nlohmann::json& jsonObject, GameObject* parent);
 
 	private:
 		std::vector<std::unique_ptr<GameObject>> m_objects;
 		std::vector<std::pair<GameObject*, GameObject*>> m_objectsToAdd;
+
+		std::unordered_map<std::string, nlohmann::json> m_prefabs;
+
 		GameObject* m_mainCamera = nullptr;
 		bool m_isUpdating = false;
 	};

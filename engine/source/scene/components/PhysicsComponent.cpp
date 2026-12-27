@@ -83,6 +83,7 @@ namespace eng
 		const auto pos = m_owner->GetWorldPosition();
 		const auto rot = m_owner->GetWorldRotation();
 
+		m_rigidBody->SetOwner(m_owner);
 		m_rigidBody->SetPosition(pos);
 		m_rigidBody->SetRotation(rot);
 

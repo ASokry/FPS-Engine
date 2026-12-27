@@ -22,6 +22,16 @@ namespace eng
 		}
 	}
 
+	void CollisionObject::SetOwner(GameObject* owner)
+	{
+		m_owner = owner;
+	}
+
+	GameObject* CollisionObject::GetOwner() const
+	{
+		return m_owner;
+	}
+
 	void CollisionObject::DispatchContactEvent(CollisionObject* obj, const glm::vec3& pos, const glm::vec3& norm)
 	{
 		for (auto listener : m_contactListeners)
