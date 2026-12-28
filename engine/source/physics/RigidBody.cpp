@@ -133,6 +133,7 @@ namespace eng
 		{
 			return;
 		}
+		m_body->activate();
 		m_body->applyCentralImpulse(btVector3(
 			btScalar(impulse.x), btScalar(impulse.y), btScalar(impulse.z)
 		));

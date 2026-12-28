@@ -1,6 +1,6 @@
-#include "Bullet.h"
+#include "ImpactMarker.h"
 
-void Bullet::Update(float deltaTime)
+void ImpactMarker::Update(float deltaTime)
 {
 	eng::GameObject::Update(deltaTime);
 	m_lifetime -= deltaTime;

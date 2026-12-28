@@ -10,8 +10,8 @@ set(PROJECT_SOURCE_FILES
   source/Game.cpp
   source/Player.h
   source/Player.cpp
-  source/Bullet.h
-  source/Bullet.cpp
+  source/ImpactMarker.h
+  source/ImpactMarker.cpp
   source/Grenade.h
   source/Grenade.cpp
   source/JumpPlatform.h

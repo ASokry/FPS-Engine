@@ -1,5 +1,5 @@
 #include "Player.h"
-#include "Bullet.h"
+#include "ImpactMarker.h"
 #include "Grenade.h"
 #include <iostream>
 #include <GLFW/glfw3.h>
@@ -26,7 +26,7 @@ void Player::Init()
     m_audioComponent = GetComponent<eng::AudioComponent>();
     m_playerControllerComponent = GetComponent<eng::PlayerControllerComponent>();
 
-    m_bulletMesh = eng::Mesh::CreateSphere(0.2f, 32, 32);
+    m_bulletMesh = eng::Mesh::CreateSphere(0.05f, 8, 8);
     m_bulletMaterial = eng::Material::Load("materials/bullet.mat");
     if (m_bulletMaterial)
     {
@@ -86,6 +86,27 @@ void Player::AddGrenade(std::string name)
     m_grenades[name]++;
 }
 
+void Player::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction)
+{
+    // Small marker to see where the shot landed
+    auto impact = m_scene->CreateObject<ImpactMarker>("Impact", m_parent);
+    impact->SetPosition(hit.position);
+    impact->AddComponent(new eng::MeshComponent(m_bulletMaterial, m_bulletMesh));
+
+    if (!hit.object)
+    {
+        return;
+    }
+
+    if (auto physics = hit.object->GetComponent<eng::PhysicsComponent>())
+    {
+        if (auto rigidBody = physics->GetRigidBody())
+        {
+            rigidBody->ApplyImpulse(direction * m_gunForce);
+        }
+    }
+}
+
 void Player::FireGun()
 {
     if (m_animationComponent && !m_animationComponent->IsPlaying())
@@ -101,27 +122,15 @@ void Player::FireGun()
             m_audioComponent->Play("shoot");
         }
 
-        // Create bullet
-        auto bullet = m_scene->CreateObject<Bullet>("Bullet", m_parent);
-        bullet->AddComponent(new eng::MeshComponent(m_bulletMaterial, m_bulletMesh));
+        glm::vec3 eye = GetWorldPosition();
+        glm::vec3 lookDir = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
 
-        // Set bullet position
-        glm::vec3 pos = glm::vec3(0.0f);
-        if (auto child = FindChildByName("BOOM_35"))
+        eng::RaycastHit hit;
+        auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
+        if (physics.Raycast(eye, eye + lookDir * m_gunRange, hit))
         {
-            pos = child->GetWorldPosition();
+            HitTarget(hit, lookDir);
         }
-        bullet->SetPosition(pos + m_rotation * glm::vec3(-0.2f, 0.2f, -1.75f));
-
-        // Apply collider and rigidbody for physics
-        auto collider = std::make_shared<eng::SphereCollider>(0.2f);
-        auto rigidBody = std::make_shared<eng::RigidBody>(
-            eng::BodyType::Dynamic, collider, 10.0f, 0.1f);
-        bullet->AddComponent(new eng::PhysicsComponent(rigidBody));
-
-        // Apply force to throw the bullet forward
-        glm::vec3 front = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
-        rigidBody->ApplyImpulse(front * 500.0f);
     }
 }
 

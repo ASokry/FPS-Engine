@@ -13,6 +13,7 @@ public:
 	void AddGrenade(std::string name);
 
 private:
+	void HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction);
 	void FireGun();
 	void Jump();
 	void PlayWalkAudio(eng::InputManager& input);
@@ -20,6 +21,8 @@ private:
 	eng::InteractionComponent* FindInteraction();
 
 private:
+	float m_gunRange = 100.0f;
+	float m_gunForce = 50.0f;
 	std::map<std::string, int> m_grenades;
 	bool m_interactHeld = false;
 	eng::TextComponent* m_promptText = nullptr;

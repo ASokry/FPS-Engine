@@ -1,6 +1,6 @@
 #include "Game.h"
 #include "Player.h"
-#include "Bullet.h"
+#include "ImpactMarker.h"
 #include "Grenade.h"
 #include "JumpPlatform.h"
 #include <GLFW/glfw3.h>
@@ -9,7 +9,7 @@
 void Game::RegisterTypes()
 {
     Player::Register();
-    Bullet::Register();
+    ImpactMarker::Register();
     Grenade::Register();
     JumpPlatform::Register();
 }

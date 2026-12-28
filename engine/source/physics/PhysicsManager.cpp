@@ -103,9 +103,16 @@ namespace eng
 
 	GameObject* PhysicsManager::Raycast(const glm::vec3& from, const glm::vec3& to)
 	{
+		RaycastHit hit;
+		Raycast(from, to, hit);
+		return hit.object;
+	}
+
+	bool PhysicsManager::Raycast(const glm::vec3& from, const glm::vec3& to, RaycastHit& outHit)
+	{
 		if (!m_world)
 		{
-			return nullptr;
+			return false;
 		}
 
 		const btVector3 start(from.x, from.y, from.z);
@@ -118,10 +125,16 @@ namespace eng
 
 		if (!hit.hasHit())
 		{
-			return nullptr;
+			return false;
 		}
 
+		const auto& point = hit.m_hitPointWorld;
+		const auto& normal = hit.m_hitNormalWorld;
+		outHit.position = glm::vec3(point.x(), point.y(), point.z());
+		outHit.normal = glm::vec3(normal.x(), normal.y(), normal.z());
+
 		auto object = static_cast<CollisionObject*>(hit.m_collisionObject->getUserPointer());
-		return object ? object->GetOwner() : nullptr;
+		outHit.object = object ? object->GetOwner() : nullptr;
+		return true;
 	}
 }

@@ -13,6 +13,13 @@ namespace eng
 	class RigidBody;
 	class GameObject;
 
+	struct RaycastHit
+	{
+		GameObject* object = nullptr;
+		glm::vec3 position = glm::vec3(0.0f);
+		glm::vec3 normal = glm::vec3(0.0f); // direction the surface faces
+	};
+
 	class PhysicsManager
 	{
 	public:
@@ -28,6 +35,7 @@ namespace eng
 		btDiscreteDynamicsWorld* GetWorld();
 
 		GameObject* Raycast(const glm::vec3& from, const glm::vec3& to);
+		bool Raycast(const glm::vec3& from, const glm::vec3& to, RaycastHit& outHit);
 
 	public:
 		static constexpr float FixedTimeStep = 1.0f / 60.0f;
