@@ -1,7 +1,19 @@
 #include "scene/components/InteractionComponent.h"
+#include <algorithm>
 
 namespace eng
 {
+	InteractionComponent::~InteractionComponent()
+	{
+		auto& all = GetAll();
+		all.erase(std::remove(all.begin(), all.end(), this), all.end());
+	}
+
+	void InteractionComponent::Init()
+	{
+		GetAll().push_back(this);
+	}
+
 	void InteractionComponent::LoadProperties(const nlohmann::json& json)
 	{
 		if (json.contains("text"))
@@ -14,6 +26,12 @@ namespace eng
 			m_active = json.value("active", true);
 		}
 		
+	}
+
+	std::vector<InteractionComponent*>& InteractionComponent::GetAll()
+	{
+		static std::vector<InteractionComponent*> all;
+		return all;
 	}
 
 	const std::string& InteractionComponent::GetText() const

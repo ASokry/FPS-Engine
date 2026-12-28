@@ -2,6 +2,7 @@
 #include "scene/Component.h"
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace eng
 {
@@ -9,7 +10,11 @@ namespace eng
 	{
 		COMPONENT(InteractionComponent)
 	public:
+		~InteractionComponent();
+		void Init() override;
 		void LoadProperties(const nlohmann::json& json) override;
+
+		static std::vector<InteractionComponent*>& GetAll();
 
 		const std::string& GetText() const;
 		void Interact(GameObject* user);

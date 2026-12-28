@@ -62,7 +62,7 @@
           ]
         },
         {
-          "name": "FragGrenade",
+          "name": "FragGrenade1",
           "type": "Grenade",
           "GrenadeName": "FragGrenade",
           "position": {
@@ -96,6 +96,44 @@
             {
               "type": "InteractionComponent",
               "text": "Pick Up"
+            }
+          ]
+        },
+        {
+          "name": "FragGrenade2",
+          "type": "Grenade",
+          "GrenadeName": "FragGrenade",
+          "position": {
+            "x": -1,
+            "y": 4,
+            "z": 0
+          },
+          "components": [
+            {
+              "type": "MeshComponent",
+              "mesh": {
+                "type": "sphere",
+                "r": 0.2
+              },
+              "material": {
+                "path": "materials/bullet.mat"
+              }
+            },
+            {
+              "type": "PhysicsComponent",
+              "collider": {
+                "type": "sphere",
+                "r": 0.2
+              },
+              "body": {
+                "mass": 10,
+                "friction": 0.1,
+                "type": "dynamic"
+              }
+            },
+            {
+              "type": "InteractionComponent",
+              "text": "Pick Up2"
             }
           ]
         },
@@ -1682,7 +1720,6 @@
             }
           ]
         },
-
         {
           "name": "Light",
           "position": {
@@ -1698,6 +1735,62 @@
                 "g": 1,
                 "b": 1
               }
+            }
+          ]
+        },
+        {
+          "name": "HUD",
+          "components": [
+            {
+              "type": "CanvasComponent"
+            },
+            {
+              "type": "RectTransformComponent",
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "pivot": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          ],
+          "children": [
+            {
+              "name": "InteractPrompt",
+              "position": {
+                "x": 0,
+                "y": -60,
+                "z": 0
+              },
+              "components": [
+                {
+                  "type": "TextComponent",
+                  "text": "",
+                  "font": {
+                    "path": "fonts/OperationNapalm-Regular.ttf",
+                    "size": 24
+                  },
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  }
+                },
+                {
+                  "type": "RectTransformComponent",
+                  "anchor": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                  }
+                }
+              ]
             }
           ]
         }

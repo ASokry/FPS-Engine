@@ -101,9 +101,9 @@ namespace eng
 					const unsigned char value = bmp.buffer[row * bmp.pitch + col];
 					const size_t idx = static_cast<size_t>(y) * stride + x * 4;
 
-					atlas[idx + 0] = value;
-					atlas[idx + 1] = value;
-					atlas[idx + 2] = value;
+					atlas[idx + 0] = 255;
+					atlas[idx + 1] = 255;
+					atlas[idx + 2] = 255;
 					atlas[idx + 3] = value;
 				}
 			}

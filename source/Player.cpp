@@ -159,20 +159,73 @@ void Player::PlayWalkAudio(eng::InputManager& input)
 
 void Player::CheckForInteraction(eng::InputManager& input)
 {
-    glm::vec3 eye = GetWorldPosition();
-    glm::vec3 lookDir = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
-
-    auto target = eng::Engine::GetInstance().GetPhysicsManager().Raycast(eye, eye + lookDir * 10.0f);
-    auto interaction = target ? target->GetComponent<eng::InteractionComponent>() : nullptr;
+    auto interaction = FindInteraction();
+    if (!m_promptText)
+    {
+        if (auto prompt = m_scene->FindObjectByName("InteractPrompt"))
+        {
+            m_promptText = prompt->GetComponent<eng::TextComponent>();
+        }
+    }
+    if (m_promptText)
+    {
+        m_promptText->SetText(interaction ? "[E] " + interaction->GetText() : "");
+    }
 
     bool interactPressed = input.IsKeyPressed(GLFW_KEY_E);
     if (interaction && interaction->IsActive())
     {
-        std::cerr << interaction->GetText() << std::endl;
         if (interactPressed && !m_interactHeld)
         {
             interaction->Interact(this);
         }
     }
     m_interactHeld = interactPressed;
+}
+
+eng::InteractionComponent* Player::FindInteraction()
+{
+    const float maxDistance = 5.0f;
+    const float minDot = 0.8f; // within about 37 degrees of the center
+
+    auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
+    glm::vec3 eye = GetWorldPosition();
+    glm::vec3 lookDir = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
+
+    // Check if looking right at something
+    if (auto target = physics.Raycast(eye, eye + lookDir * maxDistance))
+    {
+        auto interaction = target->GetComponent<eng::InteractionComponent>();
+        if (interaction && interaction->IsActive())
+        {
+            return interaction;
+        }
+    }
+
+    // Check for whichever is closest to the center of the screen
+    eng::InteractionComponent* closest = nullptr;
+    float closestDot = minDot;
+    for (auto interaction : eng::InteractionComponent::GetAll())
+    {
+        auto object = interaction->GetOwner();
+        if (!interaction->IsActive() || !object->IsAlive())
+        {
+            continue;
+        }
+
+        glm::vec3 position = object->GetWorldPosition();
+        float distance = glm::length(position - eye);
+        if (distance > maxDistance || distance < 0.01f)
+        {
+            continue;
+        }
+
+        float dot = glm::dot(lookDir, (position - eye) / distance);
+        if (dot > closestDot && physics.Raycast(eye, position) == object)
+        {
+            closest = interaction;
+            closestDot = dot;
+        }
+    }
+    return closest;
 }
