@@ -127,7 +127,11 @@ void Player::FireGun()
 
         eng::RaycastHit hit;
         auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
-        if (physics.Raycast(eye, eye + lookDir * m_gunRange, hit))
+        auto ignoreGrenades = [](eng::GameObject* object)
+            {
+                return dynamic_cast<Grenade*>(object) != nullptr;
+            };
+        if (physics.Raycast(eye, eye + lookDir * m_gunRange, hit, ignoreGrenades))
         {
             HitTarget(hit, lookDir);
         }

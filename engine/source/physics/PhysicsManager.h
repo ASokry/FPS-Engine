@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <functional>
 #include <glm/vec3.hpp>
 
 class btBroadphaseInterface;
@@ -35,7 +36,8 @@ namespace eng
 		btDiscreteDynamicsWorld* GetWorld();
 
 		GameObject* Raycast(const glm::vec3& from, const glm::vec3& to);
-		bool Raycast(const glm::vec3& from, const glm::vec3& to, RaycastHit& outHit);
+		bool Raycast(const glm::vec3& from, const glm::vec3& to, RaycastHit& outHit,
+			const std::function<bool(GameObject*)>& ignore = nullptr);
 
 	public:
 		static constexpr float FixedTimeStep = 1.0f / 60.0f;

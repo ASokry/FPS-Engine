@@ -7,6 +7,34 @@
 
 namespace eng
 {
+	// Find closest hit, skipping any object that "ignore" returns true
+	struct FilteredRayCallback : public btCollisionWorld::ClosestRayResultCallback
+	{
+		FilteredRayCallback(const btVector3& from, const btVector3& to)
+			: btCollisionWorld::ClosestRayResultCallback(from, to)
+		{
+
+		}
+
+		bool needsCollision(btBroadphaseProxy* proxy) const override
+		{
+			if (!btCollisionWorld::ClosestRayResultCallback::needsCollision(proxy))
+			{
+				return false;
+			}
+			if (!ignore)
+			{
+				return true;
+			}
+
+			auto body = static_cast<btCollisionObject*>(proxy->m_clientObject);
+			auto object = static_cast<CollisionObject*>(body->getUserPointer());
+			return !(object && object->GetOwner() && ignore(object->GetOwner()));
+		}
+
+		std::function<bool(GameObject*)> ignore;
+	};
+
 	PhysicsManager::PhysicsManager()
 	{
 
@@ -108,7 +136,8 @@ namespace eng
 		return hit.object;
 	}
 
-	bool PhysicsManager::Raycast(const glm::vec3& from, const glm::vec3& to, RaycastHit& outHit)
+	bool PhysicsManager::Raycast(const glm::vec3& from, const glm::vec3& to, RaycastHit& outHit,
+		const std::function<bool(GameObject*)>& ignore)
 	{
 		if (!m_world)
 		{
@@ -118,7 +147,8 @@ namespace eng
 		const btVector3 start(from.x, from.y, from.z);
 		const btVector3 end(to.x, to.y, to.z);
 
-		btCollisionWorld::ClosestRayResultCallback hit(start, end);
+		FilteredRayCallback hit(start, end);
+		hit.ignore = ignore;
 		// ignore the player's own body
 		hit.m_collisionFilterMask = btBroadphaseProxy::AllFilter & ~btBroadphaseProxy::CharacterFilter;
 		m_world->rayTest(start, end, hit);
