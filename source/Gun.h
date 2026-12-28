@@ -19,6 +19,7 @@ private:
 
 private:
 	std::string m_prefabPath;
+	float m_damage = 25.0f;
 	float m_range = 100.0f;
 	float m_force = 50.0f;
 	bool m_partsFound = false;

@@ -2,6 +2,7 @@
 #include "Grenade.h"
 #include "ImpactMarker.h"
 #include "Player.h"
+#include <iostream>
 
 void Gun::Init()
 {
@@ -23,6 +24,7 @@ void Gun::Init()
 void Gun::LoadProperties(const nlohmann::json& json)
 {
     m_prefabPath = json.value("prefabPath", "");
+    m_damage = json.value("damage", m_damage);
     m_range = json.value("range", m_range);
     m_force = json.value("force", m_force);
 
@@ -134,6 +136,13 @@ void Gun::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction)
     if (!hit.object)
     {
         return;
+    }
+
+    if (auto health = hit.object->GetComponent<eng::HealthComponent>())
+    {
+        health->TakeDamage(m_damage, m_parent);
+        std::cerr << hit.object->GetName() << ": " << health->GetHealth()
+            << " / " << health->GetMaxHealth() << std::endl;
     }
 
     if (auto physics = hit.object->GetComponent<eng::PhysicsComponent>())

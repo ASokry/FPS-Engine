@@ -23,6 +23,7 @@
 #include "scene/components/AudioListenerComponent.h"
 #include "scene/components/SpriteComponent.h"
 #include "scene/components/InteractionComponent.h"
+#include "scene/components/HealthComponent.h"
 #include "scene/components/ui/UIElementComponent.h"
 #include "scene/components/ui/CanvasComponent.h"
 #include "scene/components/ui/TextComponent.h"

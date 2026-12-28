@@ -36,6 +36,11 @@
                   "volume": 1.0
                 }
               ]
+            },
+            {
+              "type": "HealthComponent",
+              "maxHealth": 100,
+              "destroyOnDeath": false
             }
           ],
           "children": []
@@ -844,6 +849,10 @@
             "z": 0
           },
           "components": [
+            {
+              "type": "HealthComponent",
+              "maxHealth": 100
+            },
             {
               "type": "MeshComponent",
               "mesh": {

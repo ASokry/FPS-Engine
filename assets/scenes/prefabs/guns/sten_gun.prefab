@@ -2,6 +2,7 @@
   "name": "StenMachineCarbine",
   "type": "Gun",
   "prefabPath": "scenes/prefabs/guns/sten_gun.prefab",
+  "damage": 25,
   "range": 100,
   "force": 50,
   "bulletMesh": {
@@ -46,8 +47,16 @@
       "name": "Model",
       "type": "gltf",
       "path": "models/sten_gunmachine_carbine/scene.gltf",
-      "position": { "x": 0.41, "y": -0.25, "z": 0.56 },
-      "scale": { "x": -1.0, "y": 1.0, "z": 1.0 }
+      "position": {
+        "x": 0.41,
+        "y": -0.25,
+        "z": 0.56
+      },
+      "scale": {
+        "x": -1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
     }
   ]
 }
