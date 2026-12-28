@@ -26,11 +26,6 @@
               "type": "AudioComponent",
               "audio": [
                 {
-                  "name": "shoot",
-                  "path": "audio/shoot.wav",
-                  "volume": 3.0
-                },
-                {
                   "name": "step",
                   "path": "audio/step.wav",
                   "volume": 1.0
@@ -43,28 +38,12 @@
               ]
             }
           ],
-          "children": [
-            {
-              "name": "Gun",
-              "type": "gltf",
-              "path": "models/sten_gunmachine_carbine/scene.gltf",
-              "position": {
-                "x": 0.75,
-                "y": -0.5,
-                "z": -0.75
-              },
-              "scale": {
-                "x": -1.0,
-                "y": 1.0,
-                "z": 1.0
-              }
-            }
-          ]
+          "children": []
         },
         {
-          "name": "FragGrenade1",
+          "name": "FragGrenade_1",
           "type": "Grenade",
-          "GrenadeName": "FragGrenade",
+          "grenadeName": "FragGrenade",
           "position": {
             "x": 0,
             "y": 4,
@@ -100,9 +79,9 @@
           ]
         },
         {
-          "name": "FragGrenade2",
+          "name": "FragGrenade_2",
           "type": "Grenade",
-          "GrenadeName": "FragGrenade",
+          "grenadeName": "FragGrenade",
           "position": {
             "x": -1,
             "y": 4,

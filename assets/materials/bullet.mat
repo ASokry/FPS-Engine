@@ -4,8 +4,15 @@
 		"fragment": "shaders/fragment.glsl"
 	},
 	"params": {
-		"textures":
-		[
+		"float3": [
+			{
+				"name": "color",
+				"value0": 1.0,
+				"value1": 1.0,
+				"value2": 1.0
+			}
+		],
+		"textures": [
 			{
 				"name": "baseColorTexture",
 				"path": "models/sten_gunmachine_carbine/textures/material_2_baseColor.png"

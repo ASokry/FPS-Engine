@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Player.h"
+#include "Gun.h"
 #include "ImpactMarker.h"
 #include "Grenade.h"
 #include "JumpPlatform.h"
@@ -9,6 +10,7 @@
 void Game::RegisterTypes()
 {
     Player::Register();
+    Gun::Register();
     ImpactMarker::Register();
     Grenade::Register();
     JumpPlatform::Register();

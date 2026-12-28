@@ -1,39 +1,16 @@
 #include "Player.h"
-#include "ImpactMarker.h"
+#include "Gun.h"
 #include "Grenade.h"
 #include <iostream>
 #include <GLFW/glfw3.h>
 
 void Player::Init()
 {
-    // Turn off model's bulit in bullet animation/visual
-    if (auto bullet = FindChildByName("bullet_33"))
-    {
-        bullet->SetActive(false);
-    }
-
-    // Turn off model's bulit in muzzle flash animation/visual
-    if (auto fire = FindChildByName("BOOM_35"))
-    {
-        fire->SetActive(false);
-    }
-
-    if (auto gun = FindChildByName("Gun"))
-    {
-        m_animationComponent = gun->GetComponent<eng::AnimationComponent>();
-    }
-
     m_audioComponent = GetComponent<eng::AudioComponent>();
     m_playerControllerComponent = GetComponent<eng::PlayerControllerComponent>();
 
-    m_bulletMesh = eng::Mesh::CreateSphere(0.05f, 8, 8);
-    m_bulletMaterial = eng::Material::Load("materials/bullet.mat");
-    if (m_bulletMaterial)
-    {
-        m_bulletMaterial->SetParam("color", glm::vec3(1.0f));
-    }
-
     m_grenades.emplace("FragGrenade", 0);
+    PickUpGun("scenes/prefabs/guns/sten_gun.prefab");
 }
 
 void Player::Update(float deltaTime) 
@@ -56,19 +33,19 @@ void Player::Update(float deltaTime)
     {
         if (m_grenades["FragGrenade"] > 0)
         {
-            glm::vec3 pos = glm::vec3(0.0f);
-            if (auto child = FindChildByName("BOOM_35"))
-            {
-                pos = child->GetWorldPosition();
-            }
-            pos = pos + m_rotation * glm::vec3(-0.2f, 0.2f, -1.75f);
+            glm::vec3 pos = GetWorldPosition() + m_rotation * glm::vec3(0.3f, -0.2f, -1.0f);
             auto front = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
-            if (auto grenade = m_scene->SpawnPrefab<Grenade>("scenes/prefabs/frag_grenade.prefab", pos, m_rotation, m_parent))
+            if (auto grenade = m_scene->SpawnPrefab<Grenade>("scenes/prefabs/grenades/frag_grenade.prefab", pos, m_rotation, m_parent))
             {
                 grenade->LaunchGrenade(front);
                 m_grenades["FragGrenade"]--;
             }
         }
+    }
+
+    if (input.IsKeyPressed(GLFW_KEY_G))
+    {
+        DropGun();
     }
 
     if (input.IsKeyPressed(GLFW_KEY_SPACE))
@@ -81,60 +58,57 @@ void Player::Update(float deltaTime)
     PlayWalkAudio(input);
 }
 
+void Player::PickUpGun(const std::string& prefabPath)
+{
+    DropGun();
+
+    const glm::quat noRotation(1.0f, 0.0f, 0.0f, 0.0f);
+    m_gun = m_scene->SpawnPrefab<Gun>(prefabPath, m_gunHoldPosition, noRotation, this);
+    if (m_gun)
+    {
+        m_gun->SetHeld(true);
+    }
+}
+
+void Player::DropGun()
+{
+    if (!m_gun)
+    {
+        return;
+    }
+
+    glm::vec3 eye = GetWorldPosition();
+    glm::vec3 lookDir = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
+    glm::vec3 pos = eye + m_rotation * m_gunHoldPosition;
+
+    // Don't drop it through a wall
+    if (eng::Engine::GetInstance().GetPhysicsManager().Raycast(eye, pos))
+    {
+        pos = eye;
+    }
+
+    if (auto dropped = m_scene->SpawnPrefab<Gun>(m_gun->GetPrefabPath(), pos, m_rotation, m_parent))
+    {
+        if (auto physics = dropped->GetComponent<eng::PhysicsComponent>())
+        {
+            physics->GetRigidBody()->ApplyImpulse(lookDir * 15.0f);
+        }
+    }
+
+    m_gun->MarkForDestroy();
+    m_gun = nullptr;
+}
+
 void Player::AddGrenade(std::string name)
 {
     m_grenades[name]++;
 }
 
-void Player::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction)
-{
-    // Small marker to see where the shot landed
-    auto impact = m_scene->CreateObject<ImpactMarker>("Impact", m_parent);
-    impact->SetPosition(hit.position);
-    impact->AddComponent(new eng::MeshComponent(m_bulletMaterial, m_bulletMesh));
-
-    if (!hit.object)
-    {
-        return;
-    }
-
-    if (auto physics = hit.object->GetComponent<eng::PhysicsComponent>())
-    {
-        if (auto rigidBody = physics->GetRigidBody())
-        {
-            rigidBody->ApplyImpulse(direction * m_gunForce);
-        }
-    }
-}
-
 void Player::FireGun()
 {
-    if (m_animationComponent && !m_animationComponent->IsPlaying())
+    if (m_gun)
     {
-        m_animationComponent->Play("shoot", false);
-
-        if (m_audioComponent)
-        {
-            if (m_audioComponent->IsPlaying("shoot"))
-            {
-                m_audioComponent->Stop("shoot");
-            }
-            m_audioComponent->Play("shoot");
-        }
-
-        glm::vec3 eye = GetWorldPosition();
-        glm::vec3 lookDir = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
-
-        eng::RaycastHit hit;
-        auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
-        auto ignoreGrenades = [](eng::GameObject* object)
-            {
-                return dynamic_cast<Grenade*>(object) != nullptr;
-            };
-        if (physics.Raycast(eye, eye + lookDir * m_gunRange, hit, ignoreGrenades))
-        {
-            HitTarget(hit, lookDir);
-        }
+        m_gun->Shoot(GetWorldPosition(), m_rotation * glm::vec3(0.0f, 0.0f, -1.0f));
     }
 }
 

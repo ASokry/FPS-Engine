@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 
+class Gun;
 class Player : public eng::GameObject
 {
 	GAMEOBJECT(Player)
@@ -10,10 +11,11 @@ public:
 	void Init() override;
 	void Update(float deltaTime) override;
 
+	void PickUpGun(const std::string& prefabPath);
+	void DropGun();
 	void AddGrenade(std::string name);
 
 private:
-	void HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction);
 	void FireGun();
 	void Jump();
 	void PlayWalkAudio(eng::InputManager& input);
@@ -21,15 +23,13 @@ private:
 	eng::InteractionComponent* FindInteraction();
 
 private:
-	float m_gunRange = 100.0f;
-	float m_gunForce = 50.0f;
+	Gun* m_gun = nullptr;
+	glm::vec3 m_gunHoldPosition = glm::vec3(0.34f, -0.25f, -1.31f);
+
 	std::map<std::string, int> m_grenades;
 	bool m_interactHeld = false;
 	eng::TextComponent* m_promptText = nullptr;
 
-	eng::AnimationComponent* m_animationComponent = nullptr;
 	eng::AudioComponent* m_audioComponent = nullptr;
 	eng::PlayerControllerComponent* m_playerControllerComponent = nullptr;
-	std::shared_ptr<eng::Mesh> m_bulletMesh;
-	std::shared_ptr<eng::Material> m_bulletMaterial;
 };

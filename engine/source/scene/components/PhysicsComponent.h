@@ -18,7 +18,10 @@ namespace eng
 		void SetRigidBody(const std::shared_ptr<RigidBody>& body);
 		const std::shared_ptr<RigidBody>& GetRigidBody();
 
+		void SetEnabled(bool enabled);
+
 	private:
 		std::shared_ptr<RigidBody> m_rigidBody;
+		bool m_enabled = true;
 	};
 }

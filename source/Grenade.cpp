@@ -22,9 +22,9 @@ void Grenade::Init()
 
 void Grenade::LoadProperties(const nlohmann::json& json)
 {
-	if (json.contains("GrenadeName"))
+	if (json.contains("grenadeName"))
 	{
-		m_grenadeName = json["GrenadeName"];
+		m_grenadeName = json["grenadeName"];
 	}
 }
 

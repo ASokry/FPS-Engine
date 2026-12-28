@@ -10,6 +10,8 @@ set(PROJECT_SOURCE_FILES
   source/Game.cpp
   source/Player.h
   source/Player.cpp
+  source/Gun.h
+  source/Gun.cpp
   source/ImpactMarker.h
   source/ImpactMarker.cpp
   source/Grenade.h

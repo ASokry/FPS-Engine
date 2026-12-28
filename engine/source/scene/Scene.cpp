@@ -374,7 +374,21 @@ namespace eng
 				gameObject = GameObject::LoadGLTF(path, this);
 				if (gameObject)
 				{
-					gameObject->SetParent(parent);
+					if (m_isUpdating)
+					{
+						// still waiting to be added, so change where it will go
+						for (auto& pending : m_objectsToAdd)
+						{
+							if (pending.first == gameObject)
+							{
+								pending.second = parent;
+							}
+						}
+					}
+					else
+					{
+						gameObject->SetParent(parent);
+					}
 					gameObject->SetName(name);
 				}
 			}

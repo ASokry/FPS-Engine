@@ -92,7 +92,7 @@ namespace eng
 
 	void PhysicsComponent::Update(float deltaTime)
 	{
-		if (!m_rigidBody)
+		if (!m_rigidBody || !m_enabled)
 		{
 			return;
 		}
@@ -112,5 +112,26 @@ namespace eng
 	const std::shared_ptr<RigidBody>& PhysicsComponent::GetRigidBody()
 	{
 		return m_rigidBody;
+	}
+
+	void PhysicsComponent::SetEnabled(bool enabled)
+	{
+		if (!m_rigidBody || m_enabled == enabled)
+		{
+			return;
+		}
+		m_enabled = enabled;
+
+		auto& physics = Engine::GetInstance().GetPhysicsManager();
+		if (enabled)
+		{
+			m_rigidBody->SetPosition(m_owner->GetWorldPosition());
+			m_rigidBody->SetRotation(m_owner->GetWorldRotation());
+			physics.AddRigidBody(m_rigidBody.get());
+		}
+		else
+		{
+			physics.RemoveRigidBody(m_rigidBody.get());
+		}
 	}
 }

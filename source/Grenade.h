@@ -19,6 +19,6 @@ private:
 private:
 	std::string m_grenadeName;
 	float m_lifetime = 2.0f;
-	float m_force = 200.0f;
+	float m_force = 300.0f;
 	bool m_isLaunched = false;
 };

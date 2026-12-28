@@ -1,7 +1,7 @@
 {
   "name": "FragGrenade",
   "type": "Grenade",
-  "GrenadeName": "FragGrenade",
+  "grenadeName": "FragGrenade",
   "components": [
     {
       "type": "MeshComponent",
