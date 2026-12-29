@@ -18,6 +18,8 @@ set(PROJECT_SOURCE_FILES
   source/Grenade.cpp
   source/JumpPlatform.h
   source/JumpPlatform.cpp
+  source/BulletTracer.h
+  source/BulletTracer.cpp
 )
 
 include_directories(engine/thirdparty/glew/include)

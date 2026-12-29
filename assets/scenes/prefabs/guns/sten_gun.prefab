@@ -21,6 +21,12 @@
   "mobility": 1.0,
   "magazineSize": 32,
   "maxReserveAmmo": 128,
+  "muzzlePosition": {
+    "x": 0.317,
+    "y": 0.03,
+    "z": -1.21
+  },
+  "tracerMaterial": "materials/tracer.mat",
   "aimPosition": {
     "x": -0.317,
     "y": -0.216,

@@ -46,6 +46,9 @@ struct GunStats
 	// Aiming down sights
 	float aimFov = 45.0f;
 	glm::vec3 aimPosition = glm::vec3(0.0f, -0.25f, -1.0f);
+
+	// Where bullet tracers start, from the middle of the gun
+	glm::vec3 muzzlePosition = glm::vec3(0.0f, 0.0f, -1.0f);
 };
 
 class Gun : public eng::GameObject
@@ -79,6 +82,8 @@ private:
 	void HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction, float damage);
 	float GetDamageAt(float distance) const;
 
+	void SpawnTracer(const glm::vec3& end, const glm::vec3& direction);
+
 private:
 	std::string m_prefabPath;
 	GunStats m_stats;
@@ -100,4 +105,7 @@ private:
 
 	std::shared_ptr<eng::Mesh> m_bulletMesh;
 	std::shared_ptr<eng::Material> m_bulletMaterial;
+
+	std::shared_ptr<eng::Mesh> m_tracerMesh;
+	std::shared_ptr<eng::Material> m_tracerMaterial;
 };

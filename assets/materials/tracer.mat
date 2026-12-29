@@ -1,0 +1,16 @@
+{
+	"shader": {
+		"vertex": "shaders/vertex.glsl",
+		"fragment": "shaders/fragment_glow.glsl"
+	},
+	"params": {
+		"float3": [
+			{
+				"name": "color",
+				"value0": 1.0,
+				"value1": 0.85,
+				"value2": 0.4
+			}
+		]
+	}
+}

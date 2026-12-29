@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "BulletTracer.h"
 #include "Grenade.h"
 #include "Gun.h"
 #include "ImpactMarker.h"
@@ -14,6 +15,7 @@ void Game::RegisterTypes()
     ImpactMarker::Register();
     Grenade::Register();
     JumpPlatform::Register();
+    BulletTracer::Register();
 }
 
 bool Game::Init()

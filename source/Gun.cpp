@@ -1,4 +1,5 @@
 #include "Gun.h"
+#include "BulletTracer.h"
 #include "Grenade.h"
 #include "ImpactMarker.h"
 #include "Player.h"
@@ -113,6 +114,20 @@ void Gun::LoadProperties(const nlohmann::json& json)
     {
         m_bulletMaterial = eng::Material::Load(json["bulletMaterial"]);
     }
+
+    if (json.contains("muzzlePosition"))
+    {
+        const auto& muzzleObj = json["muzzlePosition"];
+        m_stats.muzzlePosition.x = muzzleObj.value("x", m_stats.muzzlePosition.x);
+        m_stats.muzzlePosition.y = muzzleObj.value("y", m_stats.muzzlePosition.y);
+        m_stats.muzzlePosition.z = muzzleObj.value("z", m_stats.muzzlePosition.z);
+    }
+
+    if (json.contains("tracerMaterial"))
+    {
+        m_tracerMaterial = eng::Material::Load(json["tracerMaterial"]);
+        m_tracerMesh = eng::Mesh::CreateBox(glm::vec3(0.04f, 0.04f, 1.0f));
+    }
 }
 
 void Gun::Update(float deltaTime)
@@ -204,13 +219,16 @@ bool Gun::Shoot(const glm::vec3& eye, const glm::quat& rotation, float aimAmount
     glm::vec3 direction = GetShotDirection(rotation, spread);
 
     // Raycast
+    glm::vec3 end = eye + direction * m_stats.range;
     eng::RaycastHit hit;
     auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
-    if (physics.Raycast(eye, eye + direction * m_stats.range, hit, ignoreObjects))
+    if (physics.Raycast(eye, end, hit, ignoreObjects))
     {
+        end = hit.position;
         float distance = glm::length(hit.position - eye);
         HitTarget(hit, direction, GetDamageAt(distance));
     }
+    SpawnTracer(end, direction);
     return true;
 }
 
@@ -367,4 +385,20 @@ float Gun::GetDamageAt(float distance) const
     }
     float amount = (distance - m_stats.falloffStart) / (m_stats.falloffEnd - m_stats.falloffStart);
     return glm::mix(m_stats.damage, m_stats.minDamage, amount);
+}
+
+void Gun::SpawnTracer(const glm::vec3& end, const glm::vec3& direction)
+{
+    glm::vec3 muzzle = glm::vec3(GetWorldTransform() * glm::vec4(m_stats.muzzlePosition, 1.0f));
+
+    // Skip it when the target is so close that the muzzle is already past it
+    if (!m_tracerMaterial || glm::dot(end - muzzle, direction) <= 0.0f)
+    {
+        return;
+    }
+
+    auto world = m_parent ? m_parent->GetParent() : nullptr;
+    auto tracer = m_scene->CreateObject<BulletTracer>("Tracer", world);
+    tracer->Launch(muzzle, end);
+    tracer->AddComponent(new eng::MeshComponent(m_tracerMaterial, m_tracerMesh));
 }
