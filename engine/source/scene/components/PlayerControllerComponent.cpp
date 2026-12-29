@@ -7,6 +7,28 @@
 
 namespace eng
 {
+	namespace
+	{
+		struct StanceSize
+		{
+			float bodyHeight; // capsule height without its two round ends (0.8 in total)
+			float eyeHeight;  // from the feet to the camera
+		};
+
+		StanceSize GetStanceSize(Stance stance)
+		{
+			switch (stance)
+			{
+			case Stance::Crouching:
+				return { 0.6f, 1.5f };
+			case Stance::Prone:
+				return { 0.1f, 0.7f };
+			default:
+				return { 1.2f, 2.5f };
+			}
+		}
+	}
+
 	void PlayerControllerComponent::Init()
 	{
 		m_kinematicController = std::make_unique<KinematicCharacterController>(0.4f, 1.2f, m_owner->GetWorldPosition());
@@ -66,10 +88,7 @@ namespace eng
 			move += front;
 		}
 		
-		if (inputManager.IsKeyPressed(GLFW_KEY_SPACE))
-		{
-			m_kinematicController->Jump(glm::vec3(0.0f, 5.0f, 0.0f));
-		}
+		UpdateJump();
 
 		if (glm::dot(move, move) > 0)
 		{
@@ -77,7 +96,8 @@ namespace eng
 		}
 		m_kinematicController->Walk(move * m_moveSpeed * m_speedScale * PhysicsManager::FixedTimeStep);
 
-		m_owner->SetPosition(m_kinematicController->GetPosition());
+		UpdateEyeHeight(deltaTime);
+		m_owner->SetPosition(m_kinematicController->GetFeetPosition() + glm::vec3(0.0f, m_eyeHeight, 0.0f));
 	}
 
 	void PlayerControllerComponent::AddLook(float yaw, float pitch)
@@ -107,5 +127,57 @@ namespace eng
 			return m_kinematicController->OnGround();
 		}
 		return false;
+	}
+
+	bool PlayerControllerComponent::SetStance(Stance stance)
+	{
+		if (!m_kinematicController || !m_kinematicController->SetHeight(GetStanceSize(stance).bodyHeight))
+		{
+			return false;
+		}
+		m_stance = stance;
+		return true;
+	}
+
+	Stance PlayerControllerComponent::GetStance() const
+	{
+		return m_stance;
+	}
+
+	bool PlayerControllerComponent::HasJumped() const
+	{
+		return m_hasJumped;
+	}
+
+	void PlayerControllerComponent::UpdateJump()
+	{
+		m_hasJumped = false;
+		if (!Engine::GetInstance().GetInputManager().IsKeyPressed(GLFW_KEY_SPACE))
+		{
+			m_jumpBlocked = false;
+			return;
+		}
+
+		if (m_stance != Stance::Standing)
+		{
+			// Stand up instead, and don't jump until the key is pressed again
+			if (OnGround())
+			{
+				SetStance(Stance::Standing);
+			}
+			m_jumpBlocked = true;
+		}
+		else if (!m_jumpBlocked && OnGround())
+		{
+			m_kinematicController->Jump(glm::vec3(0.0f, 5.0f, 0.0f));
+			m_hasJumped = true;
+		}
+	}
+
+	void PlayerControllerComponent::UpdateEyeHeight(float deltaTime)
+	{
+		float step = m_stanceSpeed * deltaTime;
+		float target = GetStanceSize(m_stance).eyeHeight;
+		m_eyeHeight += std::clamp(target - m_eyeHeight, -step, step);
 	}
 }

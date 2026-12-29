@@ -16,6 +16,10 @@ public:
 	void AddGrenade(std::string name);
 
 private:
+	void UpdateStance(eng::InputManager& input);
+	void UpdateSprint(eng::InputManager& input, float deltaTime);
+	void UpdateGunPose();
+
 	void UpdateAim(eng::InputManager& input, float deltaTime);
 	void UpdateRecoil(float deltaTime);
 	void UpdateMoveSpeed();
@@ -33,6 +37,21 @@ private:
 	eng::AudioComponent* m_audioComponent = nullptr;
 	eng::CameraComponent* m_cameraComponent = nullptr;
 	eng::PlayerControllerComponent* m_playerControllerComponent = nullptr;
+
+	glm::vec3 m_gunSprintPosition = glm::vec3(0.34f, -0.5f, -1.3f);
+	glm::quat m_gunSprintRotation = glm::quat(glm::radians(glm::vec3(-15.0f, 45.0f, 0.0f)));
+
+	float m_crouchMoveScale = 0.6f;
+	float m_proneMoveScale = 0.2f;
+	bool m_crouchHeld = false;
+	bool m_proneHeld = false;
+
+	float m_sprintMoveScale = 1.5f;
+	float m_sprintAmount = 0.0f; // 0 = gun ready, 1 = gun lowered for sprinting
+	float m_sprintTime = 0.2f;   // seconds to lower or raise the gun
+	float m_sprintDelay = 0.0f;  // time left before sprinting is allowed again
+	bool m_isSprinting = false;
+	bool m_sprintHeld = false;
 
 	Gun* m_gun = nullptr;
 	glm::vec3 m_gunHoldPosition = glm::vec3(0.34f, -0.25f, -1.31f);

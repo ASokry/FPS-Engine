@@ -25,6 +25,9 @@ void Player::Update(float deltaTime)
 {
     auto& input = eng::Engine::GetInstance().GetInputManager();
     UpdateAim(input, deltaTime);
+    UpdateStance(input);
+    UpdateSprint(input, deltaTime);
+    UpdateGunPose();
     UpdateRecoil(deltaTime);
     UpdateMoveSpeed();
 
@@ -49,7 +52,7 @@ void Player::Update(float deltaTime)
         DropGun();
     }
 
-    if (input.IsKeyPressed(GLFW_KEY_SPACE))
+    if (m_playerControllerComponent && m_playerControllerComponent->HasJumped())
     {
         Jump();
     }
@@ -109,6 +112,80 @@ void Player::AddGrenade(std::string name)
     m_grenades[name]++;
 }
 
+void Player::UpdateStance(eng::InputManager& input)
+{
+    if (!m_playerControllerComponent || !m_playerControllerComponent->OnGround())
+    {
+        return;
+    }
+    auto stance = m_playerControllerComponent->GetStance();
+
+    bool crouchPressed = input.IsKeyPressed(GLFW_KEY_C);
+    if (crouchPressed && !m_crouchHeld)
+    {
+        m_playerControllerComponent->SetStance(
+            stance == eng::Stance::Crouching ? eng::Stance::Standing : eng::Stance::Crouching);
+    }
+    m_crouchHeld = crouchPressed;
+
+    bool pronePressed = input.IsKeyPressed(GLFW_KEY_LEFT_CONTROL);
+    if (pronePressed && !m_proneHeld)
+    {
+        m_playerControllerComponent->SetStance(
+            stance == eng::Stance::Prone ? eng::Stance::Standing : eng::Stance::Prone);
+    }
+    m_proneHeld = pronePressed;
+}
+
+void Player::UpdateSprint(eng::InputManager& input, float deltaTime)
+{
+    if (!m_playerControllerComponent)
+    {
+        return;
+    }
+
+    // Shooting or aiming stops the sprint, and it can't start again right away
+    bool usingGun = m_gun &&
+        (input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT) || input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT));
+    m_sprintDelay = usingGun ? 0.3f : std::max(m_sprintDelay - deltaTime, 0.0f);
+
+    bool onGround = m_playerControllerComponent->OnGround();
+    bool sprintPressed = input.IsKeyPressed(GLFW_KEY_LEFT_SHIFT);
+    bool forward = input.IsKeyPressed(GLFW_KEY_W) && !input.IsKeyPressed(GLFW_KEY_S);
+    if (sprintPressed && !m_sprintHeld && forward && onGround)
+    {
+        m_playerControllerComponent->SetStance(eng::Stance::Standing);
+    }
+    m_sprintHeld = sprintPressed;
+
+    bool standing = m_playerControllerComponent->GetStance() == eng::Stance::Standing;
+    bool canSprint = onGround || m_isSprinting; // can't start in the air, but a jump doesn't stop it
+    m_isSprinting = sprintPressed && forward && standing && canSprint && m_sprintDelay <= 0.0f;
+
+    // Keep the gun up while reloading, so the animation is visible
+    bool lowerGun = m_isSprinting && !(m_gun && m_gun->IsReloading());
+    float step = deltaTime / m_sprintTime;
+    m_sprintAmount = std::clamp(m_sprintAmount + (lowerGun ? step : -step), 0.0f, 1.0f);
+}
+
+void Player::UpdateGunPose()
+{
+    if (!m_gun)
+    {
+        return;
+    }
+
+    float aim = glm::smoothstep(0.0f, 1.0f, m_aimAmount);
+    float sprint = glm::smoothstep(0.0f, 1.0f, m_sprintAmount) * (1.0f - aim);
+
+    glm::vec3 position = glm::mix(m_gunHoldPosition, m_gun->GetStats().aimPosition, aim);
+    m_gun->SetPosition(glm::mix(position, m_gunSprintPosition, sprint));
+
+    const glm::quat noRotation(1.0f, 0.0f, 0.0f, 0.0f);
+    m_gun->SetRotation(glm::slerp(noRotation, m_gunSprintRotation, sprint));
+}
+
+
 void Player::UpdateAim(eng::InputManager& input, float deltaTime)
 {
     bool aiming = m_gun && !m_gun->IsReloading() && input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT);
@@ -128,11 +205,6 @@ void Player::UpdateAim(eng::InputManager& input, float deltaTime)
 
     // Start and stop gently
     float blend = m_aimAmount * m_aimAmount * (3.0f - 2.0f * m_aimAmount);
-
-    if (m_gun)
-    {
-        m_gun->SetPosition(glm::mix(m_gunHoldPosition, m_gun->GetStats().aimPosition, blend));
-    }
 
     float fov = glm::mix(m_normalFov, m_aimFov, blend);
     if (m_cameraComponent)
@@ -162,11 +234,28 @@ void Player::UpdateRecoil(float deltaTime)
 
 void Player::UpdateMoveSpeed()
 {
-    if (m_playerControllerComponent)
+    if (!m_playerControllerComponent)
     {
-        float mobility = m_gun ? m_gun->GetStats().mobility : 1.0f;
-        m_playerControllerComponent->SetSpeedScale(mobility * glm::mix(1.0f, m_aimMoveScale, m_aimAmount));
+        return;
     }
+
+    float speed = m_gun ? m_gun->GetStats().mobility : 1.0f;
+    speed *= glm::mix(1.0f, m_aimMoveScale, m_aimAmount);
+
+    auto stance = m_playerControllerComponent->GetStance();
+    if (stance == eng::Stance::Crouching)
+    {
+        speed *= m_crouchMoveScale;
+    }
+    else if (stance == eng::Stance::Prone)
+    {
+        speed *= m_proneMoveScale;
+    }
+    else if (m_isSprinting)
+    {
+        speed *= m_sprintMoveScale;
+    }
+    m_playerControllerComponent->SetSpeedScale(speed);
 }
 
 void Player::UpdateAmmoText()
@@ -235,7 +324,9 @@ void Player::PlayWalkAudio(eng::InputManager& input)
         input.IsKeyPressed(GLFW_KEY_S) ||
         input.IsKeyPressed(GLFW_KEY_D);
 
-    if (walking && m_playerControllerComponent && m_playerControllerComponent->OnGround())
+    // Crouching and crawling are silent
+    if (walking && m_playerControllerComponent && m_playerControllerComponent->OnGround()
+        && m_playerControllerComponent->GetStance() == eng::Stance::Standing)
     {
         if (m_audioComponent && !m_audioComponent->IsPlaying("step"))
         {

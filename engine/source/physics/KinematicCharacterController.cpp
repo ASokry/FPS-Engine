@@ -7,8 +7,35 @@
 
 namespace eng 
 {
+	// Only counts hits on things above the character, not the floor or walls
+	struct CeilingCallback : public btCollisionWorld::ClosestConvexResultCallback
+	{
+		CeilingCallback(const btCollisionObject* self)
+			: btCollisionWorld::ClosestConvexResultCallback(btVector3(0, 0, 0), btVector3(0, 0, 0)), self(self)
+		{
+
+		}
+
+		btScalar addSingleResult(btCollisionWorld::LocalConvexResult& result, bool normalInWorldSpace) override
+		{
+			btVector3 normal = result.m_hitNormalLocal;
+			if (!normalInWorldSpace)
+			{
+				normal = result.m_hitCollisionObject->getWorldTransform().getBasis() * normal;
+			}
+
+			if (result.m_hitCollisionObject == self || normal.y() > btScalar(-0.1))
+			{
+				return btScalar(1.0);
+			}
+			return ClosestConvexResultCallback::addSingleResult(result, normalInWorldSpace);
+		}
+
+		const btCollisionObject* self = nullptr;
+	};
+
 	KinematicCharacterController::KinematicCharacterController(float radius, float height, const glm::vec3& position)
-		: m_radius(radius), m_height(height)
+		: m_radius(radius), m_height(height), m_fullHeight(height)
 	{
 		m_collisionObjectType = CollisionObjectType::KinematicCharacterController;
 		auto world = Engine::GetInstance().GetPhysicsManager().GetWorld();
@@ -31,6 +58,9 @@ namespace eng
 
 		m_controller->setMaxSlope(btRadians(50.0f));
 		m_controller->setGravity(world->getGravity()); // negative value is fine
+
+		// The lines above turn the capsule on its side; stand it back up
+		m_ghost->setWorldTransform(start);
 
 		world->addCollisionObject(
 			m_ghost.get(),
@@ -70,12 +100,46 @@ namespace eng
 		return m_controller->onGround();
 	}
 
-	glm::vec3 KinematicCharacterController::GetPosition() const
+	bool KinematicCharacterController::SetHeight(float height)
+	{
+		float change = height - m_height;
+		if (change > 0.0f && !HasRoomAbove(change))
+		{
+			return false;
+		}
+
+		// Stretch the capsule without changing how wide it is
+		m_ghost->getCollisionShape()->setLocalScaling(btVector3(1.0f, height / m_fullHeight, 1.0f));
+
+		// The position is the middle of the capsule, so move it to keep the feet in place
+		btTransform transform = m_ghost->getWorldTransform();
+		transform.setOrigin(transform.getOrigin() + btVector3(0.0f, change * 0.5f, 0.0f));
+		m_ghost->setWorldTransform(transform);
+
+		m_height = height;
+		return true;
+	}
+
+	glm::vec3 KinematicCharacterController::GetFeetPosition() const
 	{
 		const auto& pos = m_ghost->getWorldTransform().getOrigin();
-		const glm::vec3 offset(0.0f, m_height + 0.5f + m_radius, 0.0f);
-		//const glm::vec3 offset(0.0f, m_height * 0.5f + m_radius * 0.5f, 0.0f);
-		return glm::vec3(pos.x(), pos.y(), pos.z()) + offset;
+		return glm::vec3(pos.x(), pos.y() - m_height * 0.5f - m_radius, pos.z());
+	}
+
+	bool KinematicCharacterController::HasRoomAbove(float distance) const
+	{
+		auto world = Engine::GetInstance().GetPhysicsManager().GetWorld();
+		auto shape = static_cast<btConvexShape*>(m_ghost->getCollisionShape());
+
+		btTransform from = m_ghost->getWorldTransform();
+		btTransform to = from;
+		to.setOrigin(from.getOrigin() + btVector3(0.0f, distance, 0.0f));
+
+		CeilingCallback callback(m_ghost.get());
+		callback.m_collisionFilterGroup = btBroadphaseProxy::CharacterFilter;
+		callback.m_collisionFilterMask = btBroadphaseProxy::AllFilter & ~btBroadphaseProxy::SensorTrigger;
+		world->convexSweepTest(shape, from, to, callback);
+		return !callback.hasHit();
 	}
 
 	glm::quat KinematicCharacterController::GetRotation() const

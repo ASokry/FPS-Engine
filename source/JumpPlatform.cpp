@@ -20,7 +20,7 @@ void JumpPlatform::OnContact(eng::CollisionObject* obj, const glm::vec3& pos, co
 		auto controller = static_cast<eng::KinematicCharacterController*>(obj);
 		if (controller)
 		{
-			controller->Jump(glm::vec3(0.0f, 20.0f, 0.0f));
+			controller->Jump(glm::vec3(0.0f, 10.0f, 0.0f));
 		}
 	}
 }
