@@ -1,9 +1,8 @@
 #pragma once
-
 #include "Common.h"
-#include <vector>
 #include "glm/mat4x4.hpp"
 #include <memory>
+#include <vector>
 
 namespace eng
 {
@@ -44,11 +43,12 @@ namespace eng
 	{
 	public:
 		void Init();
+		void Shutdown();
+
 		void Submit(const RenderCommand& command);
 		void Submit(const RenderCommand2D& command);
 		void Submit(const RenderCommandUI& command);
 		void Draw(GraphicsAPI& graphicsAPI, const CameraData& cameraData, const std::vector<LightData>& lights);
-		void Shutdown();
 
 	private:
 		std::vector<RenderCommand> m_commands;

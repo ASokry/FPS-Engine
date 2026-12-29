@@ -2,7 +2,28 @@
 #include "Grenade.h"
 #include "ImpactMarker.h"
 #include "Player.h"
+#include <algorithm>
+#include <cmath>
 #include <iostream>
+#include <random>
+
+namespace
+{
+    float RandomRange(float min, float max)
+    {
+        static std::mt19937 generator(std::random_device{}());
+        return std::uniform_real_distribution<float>(min, max)(generator);
+    }
+
+    // Picks a random direction inside a cone around where the player is looking
+    glm::vec3 GetShotDirection(const glm::quat& rotation, float spread)
+    {
+        float angle = RandomRange(0.0f, glm::two_pi<float>());
+        float radius = std::tan(glm::radians(spread)) * std::sqrt(RandomRange(0.0f, 1.0f));
+        glm::vec3 direction(std::cos(angle) * radius, std::sin(angle) * radius, -1.0f);
+        return rotation * glm::normalize(direction);
+    }
+}
 
 void Gun::Init()
 {
@@ -14,7 +35,10 @@ void Gun::Init()
             {
                 if (auto player = dynamic_cast<Player*>(user))
                 {
-                    player->PickUpGun(m_prefabPath);
+                    if (auto gun = player->PickUpGun(m_prefabPath))
+                    {
+                        gun->SetAmmo(m_ammo, m_reserveAmmo);
+                    }
                     MarkForDestroy();
                 }
             };
@@ -24,9 +48,33 @@ void Gun::Init()
 void Gun::LoadProperties(const nlohmann::json& json)
 {
     m_prefabPath = json.value("prefabPath", "");
-    m_damage = json.value("damage", m_damage);
-    m_range = json.value("range", m_range);
-    m_force = json.value("force", m_force);
+    m_stats.damage = json.value("damage", m_stats.damage);
+    m_stats.minDamage = json.value("minDamage", m_stats.minDamage);
+    m_stats.falloffStart = json.value("falloffStart", m_stats.falloffStart);
+    m_stats.falloffEnd = json.value("falloffEnd", m_stats.falloffEnd);
+    m_stats.range = json.value("range", m_stats.range);
+    m_stats.force = json.value("force", m_stats.force);
+    m_stats.fireRate = json.value("fireRate", m_stats.fireRate);
+    m_stats.hipSpread = json.value("hipSpread", m_stats.hipSpread);
+    m_stats.aimSpread = json.value("aimSpread", m_stats.aimSpread);
+    m_stats.recoilUp = json.value("recoilUp", m_stats.recoilUp);
+    m_stats.recoilSide = json.value("recoilSide", m_stats.recoilSide);
+    m_stats.reloadTime = json.value("reloadTime", m_stats.reloadTime);
+    m_stats.aimTime = json.value("aimTime", m_stats.aimTime);
+    m_stats.mobility = json.value("mobility", m_stats.mobility);
+    m_stats.magazineSize = json.value("magazineSize", m_stats.magazineSize);
+    m_stats.maxReserveAmmo = json.value("maxReserveAmmo", m_stats.maxReserveAmmo);
+    m_stats.aimFov = json.value("aimFov", m_stats.aimFov);
+
+    if (json.contains("aimPosition"))
+    {
+        const auto& aimObj = json["aimPosition"];
+        m_stats.aimPosition.x = aimObj.value("x", m_stats.aimPosition.x);
+        m_stats.aimPosition.y = aimObj.value("y", m_stats.aimPosition.y);
+        m_stats.aimPosition.z = aimObj.value("z", m_stats.aimPosition.z);
+    }
+
+    SetAmmo(m_stats.magazineSize, m_stats.maxReserveAmmo);
 
     if (json.contains("bulletMesh"))
     {
@@ -45,16 +93,6 @@ void Gun::LoadProperties(const nlohmann::json& json)
     {
         m_bulletMaterial = eng::Material::Load(json["bulletMaterial"]);
     }
-
-    m_aimFov = json.value("aimFov", m_aimFov);
-
-    if (json.contains("aimPosition"))
-    {
-        const auto& aimObj = json["aimPosition"];
-        m_aimPosition.x = aimObj.value("x", m_aimPosition.x);
-        m_aimPosition.y = aimObj.value("y", m_aimPosition.y);
-        m_aimPosition.z = aimObj.value("z", m_aimPosition.z);
-    }
 }
 
 void Gun::Update(float deltaTime)
@@ -63,7 +101,81 @@ void Gun::Update(float deltaTime)
     {
         FindModelParts();
     }
+
+    // Going slightly below 0 carries leftover time into the next shot,
+    // so the fire rate is the same at any frame rate
+    m_fireCooldown = std::max(m_fireCooldown - deltaTime, -deltaTime);
+
+    if (m_isReloading)
+    {
+        m_reloadTimer -= deltaTime;
+        if (m_reloadTimer <= 0.0f)
+        {
+            FinishReload();
+        }
+    }
     eng::GameObject::Update(deltaTime);
+}
+
+bool Gun::Shoot(const glm::vec3& eye, const glm::quat& rotation, float aimAmount)
+{
+    if (m_isReloading || m_fireCooldown > 0.0f)
+    {
+        return false;
+    }
+
+    if (m_ammo <= 0)
+    {
+        Reload();
+        return false;
+    }
+
+    float shotTime = 60.0f / m_stats.fireRate;
+    m_fireCooldown += shotTime;
+    m_ammo--;
+
+    PlayAnimation("shoot", shotTime);
+
+    // Play sound when shooting
+    if (m_audioComponent)
+    {
+        if (m_audioComponent->IsPlaying("shoot"))
+        {
+            m_audioComponent->Stop("shoot");
+        }
+        m_audioComponent->Play("shoot");
+    }
+
+    // Objects to ignore when shooting
+    auto ignoreObjects = [](eng::GameObject* object)
+        {
+            return dynamic_cast<Grenade*>(object) || dynamic_cast<Gun*>(object);
+        };
+
+    float spread = glm::mix(m_stats.hipSpread, m_stats.aimSpread, aimAmount);
+    glm::vec3 direction = GetShotDirection(rotation, spread);
+
+    // Raycast
+    eng::RaycastHit hit;
+    auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
+    if (physics.Raycast(eye, eye + direction * m_stats.range, hit, ignoreObjects))
+    {
+        float distance = glm::length(hit.position - eye);
+        HitTarget(hit, direction, GetDamageAt(distance));
+    }
+    return true;
+}
+
+void Gun::Reload()
+{
+    if (m_isReloading || m_ammo >= m_stats.magazineSize || m_reserveAmmo <= 0)
+    {
+        return;
+    }
+
+    m_isReloading = true;
+    m_reloadTimer = m_stats.reloadTime;
+    PlayAnimation("reload", m_stats.reloadTime);
 }
 
 void Gun::SetHeld(bool held)
@@ -78,52 +190,41 @@ void Gun::SetHeld(bool held)
     }
 }
 
-void Gun::Shoot(const glm::vec3& eye, const glm::vec3& direction)
+void Gun::SetAmmo(int ammo, int reserveAmmo)
 {
-    if (m_animationComponent && !m_animationComponent->IsPlaying())
-    {
-        // Start shoot animation
-        m_animationComponent->Play("shoot", false);
+    m_ammo = ammo;
+    m_reserveAmmo = reserveAmmo;
+}
 
-        // Play sound when shooting
-        if (m_audioComponent)
-        {
-            if (m_audioComponent->IsPlaying("shoot"))
-            {
-                m_audioComponent->Stop("shoot");
-            }
-            m_audioComponent->Play("shoot");
-        }
+int Gun::GetAmmo() const
+{
+    return m_ammo;
+}
 
-        eng::RaycastHit hit;
-        auto& physics = eng::Engine::GetInstance().GetPhysicsManager();
-        // Objects to ignore when shooting
-        auto ignoreObjects = [](eng::GameObject* object)
-            {
-                return dynamic_cast<Grenade*>(object) || dynamic_cast<Gun*>(object);
-            };
+int Gun::GetReserveAmmo() const
+{
+    return m_reserveAmmo;
+}
 
-        // Raycast
-        if (physics.Raycast(eye, eye + direction * m_range, hit, ignoreObjects))
-        {
-            HitTarget(hit, direction);
-        }
-    }
+bool Gun::IsReloading() const
+{
+    return m_isReloading;
+}
+
+// x = side (random, left or right), y = up
+glm::vec2 Gun::GetRecoil() const
+{
+    return glm::vec2(RandomRange(-m_stats.recoilSide, m_stats.recoilSide), m_stats.recoilUp);
+}
+
+const GunStats& Gun::GetStats() const
+{
+    return m_stats;
 }
 
 const std::string& Gun::GetPrefabPath() const
 {
     return m_prefabPath;
-}
-
-const glm::vec3& Gun::GetAimPosition() const
-{
-    return m_aimPosition;
-}
-
-float Gun::GetAimFov() const
-{
-    return m_aimFov;
 }
 
 // The model isn't attached yet when Init() runs, so this waits for the first Update()
@@ -145,7 +246,25 @@ void Gun::FindModelParts()
     }
 }
 
-void Gun::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction)
+// Speeds the animation up or down so it lasts the given time
+void Gun::PlayAnimation(const std::string& name, float time)
+{
+    if (m_animationComponent)
+    {
+        m_animationComponent->SetSpeed(m_animationComponent->GetDuration(name) / time);
+        m_animationComponent->Play(name, false);
+    }
+}
+
+void Gun::FinishReload()
+{
+    m_isReloading = false;
+    int needed = std::min(m_stats.magazineSize - m_ammo, m_reserveAmmo);
+    m_ammo += needed;
+    m_reserveAmmo -= needed;
+}
+
+void Gun::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction, float damage)
 {
     // Small marker to see where the shot landed
     auto world = m_parent ? m_parent->GetParent() : nullptr;
@@ -160,7 +279,7 @@ void Gun::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction)
 
     if (auto health = hit.object->GetComponent<eng::HealthComponent>())
     {
-        health->TakeDamage(m_damage, m_parent);
+        health->TakeDamage(damage, m_parent);
         std::cerr << hit.object->GetName() << ": " << health->GetHealth()
             << " / " << health->GetMaxHealth() << std::endl;
     }
@@ -169,7 +288,21 @@ void Gun::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction)
     {
         if (auto rigidBody = physics->GetRigidBody())
         {
-            rigidBody->ApplyImpulse(direction * m_force);
+            rigidBody->ApplyImpulse(direction * m_stats.force);
         }
     }
+}
+
+float Gun::GetDamageAt(float distance) const
+{
+    if (distance <= m_stats.falloffStart)
+    {
+        return m_stats.damage;
+    }
+    if (distance >= m_stats.falloffEnd)
+    {
+        return m_stats.minDamage;
+    }
+    float amount = (distance - m_stats.falloffStart) / (m_stats.falloffEnd - m_stats.falloffStart);
+    return glm::mix(m_stats.damage, m_stats.minDamage, amount);
 }

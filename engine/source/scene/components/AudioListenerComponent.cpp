@@ -1,6 +1,6 @@
 #include "scene/components/AudioListenerComponent.h"
-#include "scene/GameObject.h"
 #include "Engine.h"
+#include "scene/GameObject.h"
 
 namespace eng
 {

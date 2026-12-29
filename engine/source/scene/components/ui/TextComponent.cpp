@@ -1,8 +1,8 @@
 #include "scene/components/ui/TextComponent.h"
+#include "Engine.h"
+#include "font/Font.h"
 #include "scene/components/ui/CanvasComponent.h"
 #include "scene/components/ui/RectTransformComponent.h"
-#include "font/Font.h"
-#include "Engine.h"
 
 namespace eng
 {
@@ -70,19 +70,14 @@ namespace eng
 		}
 	}
 
-	const std::string& TextComponent::GetText() const
-	{
-		return m_text;
-	}
-
 	void TextComponent::SetText(const std::string& text)
 	{
 		m_text = text;
 	}
 
-	const glm::vec4& TextComponent::GetColor() const
+	const std::string& TextComponent::GetText() const
 	{
-		return m_color;
+		return m_text;
 	}
 
 	void TextComponent::SetColor(const glm::vec4& color)
@@ -90,9 +85,9 @@ namespace eng
 		m_color = color;
 	}
 
-	const std::shared_ptr<Font>& TextComponent::GetFont() const
+	const glm::vec4& TextComponent::GetColor() const
 	{
-		return m_font;
+		return m_color;
 	}
 
 	void TextComponent::SetFont(const std::shared_ptr<Font>& font)
@@ -103,6 +98,11 @@ namespace eng
 	void TextComponent::SetFont(const std::string& path, int size)
 	{
 		m_font = Engine::GetInstance().GetFontManager().GetFont(path, size);
+	}
+
+	const std::shared_ptr<Font>& TextComponent::GetFont() const
+	{
+		return m_font;
 	}
 
 	glm::vec2 TextComponent::GetPivotPos()

@@ -1,7 +1,7 @@
 #include "scene/components/ui/ButtonComponent.h"
+#include "scene/GameObject.h"
 #include "scene/components/ui/CanvasComponent.h"
 #include "scene/components/ui/RectTransformComponent.h"
-#include "scene/GameObject.h"
 
 namespace eng
 {

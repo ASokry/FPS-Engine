@@ -1,6 +1,6 @@
 #include "audio/Audio.h"
-#include "miniaudio.h"
 #include "Engine.h"
+#include "miniaudio.h"
 
 namespace eng
 {
@@ -14,14 +14,6 @@ namespace eng
 		if (m_decoder)
 		{
 			ma_decoder_uninit(m_decoder.get());
-		}
-	}
-
-	void Audio::SetPosition(const glm::vec3& position)
-	{
-		if (m_sound)
-		{
-			ma_sound_set_position(m_sound.get(), position.x, position.y, position.z);
 		}
 	}
 
@@ -51,6 +43,14 @@ namespace eng
 			return ma_sound_is_playing(m_sound.get());
 		}
 		return false;
+	}
+
+	void Audio::SetPosition(const glm::vec3& position)
+	{
+		if (m_sound)
+		{
+			ma_sound_set_position(m_sound.get(), position.x, position.y, position.z);
+		}
 	}
 
 	void Audio::SetVolume(float volume)

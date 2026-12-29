@@ -23,11 +23,6 @@ namespace eng
 		return result == MA_SUCCESS;
 	}
 
-	ma_engine* AudioManager::GetEngine()
-	{
-		return m_engine.get();
-	}
-
 	void AudioManager::SetListenerPosition(const glm::vec3& pos)
 	{
 		if (m_engine)
@@ -46,5 +41,10 @@ namespace eng
 		{
 			ma_engine_start(m_engine.get());
 		}
+	}
+
+	ma_engine* AudioManager::GetEngine()
+	{
+		return m_engine.get();
 	}
 }

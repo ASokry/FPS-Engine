@@ -3,8 +3,8 @@
 #include "scene/Component.h"
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
-#include <vector>
 #include <memory>
+#include <vector>
 
 namespace eng
 {
@@ -16,11 +16,12 @@ namespace eng
 	{
 		COMPONENT(CanvasComponent)
 	public:
+		void Init() override;
 		void LoadProperties(const nlohmann::json& json) override;
 		void Update(float deltaTime) override;
-		void Init() override;
-		void Render(UIElementComponent* element);
+
 		void BeginRendering();
+		void Render(UIElementComponent* element);
 		void Flush();
 		void CollectUI(UIElementComponent* element, std::vector<UIElementComponent*>& out);
 

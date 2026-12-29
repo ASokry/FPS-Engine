@@ -1,6 +1,6 @@
 #include "scene/components/PhysicsComponent.h"
-#include "scene/GameObject.h"
 #include "Engine.h"
+#include "scene/GameObject.h"
 
 namespace eng
 {
@@ -8,6 +8,23 @@ namespace eng
 		: m_rigidBody(body)
 	{
 
+	}
+
+	void PhysicsComponent::Init()
+	{
+		if (!m_rigidBody)
+		{
+			return;
+		}
+
+		const auto pos = m_owner->GetWorldPosition();
+		const auto rot = m_owner->GetWorldRotation();
+
+		m_rigidBody->SetOwner(m_owner);
+		m_rigidBody->SetPosition(pos);
+		m_rigidBody->SetRotation(rot);
+
+		Engine::GetInstance().GetPhysicsManager().AddRigidBody(m_rigidBody.get());
 	}
 
 	void PhysicsComponent::LoadProperties(const nlohmann::json& json)
@@ -71,23 +88,6 @@ namespace eng
 				SetRigidBody(rigidBody);
 			}
 		}
-	}
-
-	void PhysicsComponent::Init()
-	{
-		if (!m_rigidBody)
-		{
-			return;
-		}
-
-		const auto pos = m_owner->GetWorldPosition();
-		const auto rot = m_owner->GetWorldRotation();
-
-		m_rigidBody->SetOwner(m_owner);
-		m_rigidBody->SetPosition(pos);
-		m_rigidBody->SetRotation(rot);
-
-		Engine::GetInstance().GetPhysicsManager().AddRigidBody(m_rigidBody.get());
 	}
 
 	void PhysicsComponent::Update(float deltaTime)

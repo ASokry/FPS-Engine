@@ -52,20 +52,6 @@ namespace eng
 		}
 	}
 
-	glm::vec3 KinematicCharacterController::GetPosition() const
-	{
-		const auto& pos = m_ghost->getWorldTransform().getOrigin();
-		const glm::vec3 offset(0.0f, m_height + 0.5f + m_radius, 0.0f);
-		//const glm::vec3 offset(0.0f, m_height * 0.5f + m_radius * 0.5f, 0.0f);
-		return glm::vec3(pos.x(), pos.y(), pos.z()) + offset;
-	}
-
-	glm::quat KinematicCharacterController::GetRotation() const
-	{
-		const auto& rot = m_ghost->getWorldTransform().getRotation();
-		return glm::quat(rot.w(), rot.x(), rot.y(), rot.z());
-	}
-
 	void KinematicCharacterController::Walk(const glm::vec3& direction)
 	{
 		m_controller->setWalkDirection(btVector3(btScalar(direction.x), btScalar(direction.y), btScalar(direction.z)));
@@ -82,5 +68,19 @@ namespace eng
 	bool KinematicCharacterController::OnGround() const
 	{
 		return m_controller->onGround();
+	}
+
+	glm::vec3 KinematicCharacterController::GetPosition() const
+	{
+		const auto& pos = m_ghost->getWorldTransform().getOrigin();
+		const glm::vec3 offset(0.0f, m_height + 0.5f + m_radius, 0.0f);
+		//const glm::vec3 offset(0.0f, m_height * 0.5f + m_radius * 0.5f, 0.0f);
+		return glm::vec3(pos.x(), pos.y(), pos.z()) + offset;
+	}
+
+	glm::quat KinematicCharacterController::GetRotation() const
+	{
+		const auto& rot = m_ghost->getWorldTransform().getRotation();
+		return glm::quat(rot.w(), rot.x(), rot.y(), rot.z());
 	}
 }

@@ -1,5 +1,4 @@
 #pragma once
-
 #include "graphics/Texture.h"
 
 namespace eng

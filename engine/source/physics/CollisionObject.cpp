@@ -3,11 +3,6 @@
 
 namespace eng
 {
-	CollisionObjectType CollisionObject::GetCollisionObjectType()
-	{
-		return m_collisionObjectType;
-	}
-
 	void CollisionObject::AddContactListener(IContactListener* listener)
 	{
 		m_contactListeners.push_back(listener);
@@ -30,6 +25,11 @@ namespace eng
 	GameObject* CollisionObject::GetOwner() const
 	{
 		return m_owner;
+	}
+
+	CollisionObjectType CollisionObject::GetCollisionObjectType()
+	{
+		return m_collisionObjectType;
 	}
 
 	void CollisionObject::DispatchContactEvent(CollisionObject* obj, const glm::vec3& pos, const glm::vec3& norm)

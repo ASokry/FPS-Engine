@@ -1,8 +1,8 @@
 #pragma once
 #include <GL/glew.h>
+#include <glm/mat4x4.hpp>
 #include <string>
 #include <unordered_map>
-#include <glm/mat4x4.hpp>
 
 namespace eng
 {
@@ -11,14 +11,14 @@ namespace eng
 	class ShaderProgram
 	{
 	public:
+		explicit ShaderProgram(GLuint shaderProgramID);
+		~ShaderProgram();
 		ShaderProgram() = delete;
 		ShaderProgram(const ShaderProgram&) = delete;
 		ShaderProgram& operator=(const ShaderProgram&) = delete;
-		explicit ShaderProgram(GLuint shaderProgramID);
-		~ShaderProgram();
 
 		void Bind();
-		GLint GetUniformLocation(const std::string& name);
+
 		void SetUniform(const std::string& name, int value);
 		void SetUniform(const std::string& name, float value);
 		void SetUniform(const std::string& name, float v0, float v1);
@@ -26,6 +26,8 @@ namespace eng
 		void SetUniform(const std::string& name, const glm::vec3& value);
 		void SetUniform(const std::string& name, const glm::vec4& value);
 		void SetTexture(const std::string& name, Texture* texture);
+
+		GLint GetUniformLocation(const std::string& name);
 
 	private:
 		std::unordered_map<std::string, GLint> m_uniformLocationCache;

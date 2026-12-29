@@ -1,7 +1,7 @@
 #include "Engine.h"
 #include "Application.h"
-#include "scene/GameObject.h"
 #include "scene/Component.h"
+#include "scene/GameObject.h"
 #include "scene/components/CameraComponent.h"
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
@@ -216,11 +216,6 @@ namespace eng
 		m_window = nullptr;
 	}
 
-	void Engine::SetCursorEnabled(bool enabled)
-	{
-		glfwSetInputMode(m_window, GLFW_CURSOR, enabled ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
-	}
-
 	void Engine::SetApplication(Application* app)
 	{
 		m_application.reset(app);
@@ -229,6 +224,27 @@ namespace eng
 	Application* Engine::GetApplication()
 	{
 		return m_application.get();
+	}
+
+	void Engine::SetScene(const std::shared_ptr<Scene>& scene)
+	{
+		m_currentScene = scene;
+	}
+
+	const std::shared_ptr<Scene>& Engine::GetScene()
+	{
+		return m_currentScene;
+	}
+
+	void Engine::SetPaused(bool paused)
+	{
+		m_isPaused = paused;
+		m_audioManager.SetPaused(paused);
+	}
+
+	void Engine::SetCursorEnabled(bool enabled)
+	{
+		glfwSetInputMode(m_window, GLFW_CURSOR, enabled ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
 	}
 
 	InputManager& Engine::GetInputManager()
@@ -274,21 +290,5 @@ namespace eng
 	UIInputSystem& Engine::GetUIInputSystem()
 	{
 		return m_uiInputSystem;
-	}
-
-	void Engine::SetScene(const std::shared_ptr<Scene>& scene)
-	{
-		m_currentScene = scene;
-	}
-
-	const std::shared_ptr<Scene>& Engine::GetScene()
-	{
-		return m_currentScene;
-	}
-
-	void Engine::SetPaused(bool paused)
-	{
-		m_isPaused = paused;
-		m_audioManager.SetPaused(paused);
 	}
 }

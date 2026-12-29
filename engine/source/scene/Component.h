@@ -1,9 +1,9 @@
 #pragma once
 #include <nlohmann/json.hpp>
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <unordered_map>
-#include <memory>
 
 namespace eng
 {
@@ -13,12 +13,13 @@ namespace eng
 	{
 	public:
 		virtual ~Component() = default;
+
+		virtual void Init();
 		virtual void LoadProperties(const nlohmann::json& json);
 		virtual void Update(float deltaTime);
-		virtual void Init();
-		virtual size_t GetTypeId() const = 0;
 
 		GameObject* GetOwner();
+		virtual size_t GetTypeId() const = 0;
 
 		template<typename T>
 		static size_t StaticTypeId()

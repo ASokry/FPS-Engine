@@ -1,43 +1,12 @@
 #include "render/Material.h"
+#include "Engine.h"
 #include "graphics/ShaderProgram.h"
 #include "graphics/Texture.h"
-#include "Engine.h"
-
 #include <nlohmann/json.hpp>
 
 // A material stores the shader and any uniform values
 namespace eng
 {
-	void Material::SetShaderProgram(const std::shared_ptr<ShaderProgram>& shaderProgram)
-	{
-		m_shaderProgram = shaderProgram;
-	}
-
-	ShaderProgram* Material::GetShaderProgram()
-	{
-		return m_shaderProgram.get();
-	}
-
-	void Material::SetParam(const std::string& name, float value)
-	{
-		m_floatParams[name] = value;
-	}
-
-	void Material::SetParam(const std::string& name, float v0, float v1)
-	{
-		m_float2Params[name] = {v0, v1};
-	}
-
-	void Material::SetParam(const std::string& name, const glm::vec3& value)
-	{
-		m_float3Params[name] = value;
-	}
-
-	void Material::SetParam(const std::string& name, const std::shared_ptr<Texture>& texture)
-	{
-		m_textures[name] = texture;
-	}
-
 	void Material::Bind()
 	{
 		if (!m_shaderProgram)
@@ -66,6 +35,36 @@ namespace eng
 		{
 			m_shaderProgram->SetTexture(param.first, param.second.get());
 		}
+	}
+
+	void Material::SetShaderProgram(const std::shared_ptr<ShaderProgram>& shaderProgram)
+	{
+		m_shaderProgram = shaderProgram;
+	}
+
+	ShaderProgram* Material::GetShaderProgram()
+	{
+		return m_shaderProgram.get();
+	}
+
+	void Material::SetParam(const std::string& name, float value)
+	{
+		m_floatParams[name] = value;
+	}
+
+	void Material::SetParam(const std::string& name, float v0, float v1)
+	{
+		m_float2Params[name] = {v0, v1};
+	}
+
+	void Material::SetParam(const std::string& name, const glm::vec3& value)
+	{
+		m_float3Params[name] = value;
+	}
+
+	void Material::SetParam(const std::string& name, const std::shared_ptr<Texture>& texture)
+	{
+		m_textures[name] = texture;
 	}
 
 	std::shared_ptr<Material> Material::Load(const std::string& path)

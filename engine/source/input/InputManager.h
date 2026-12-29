@@ -1,7 +1,7 @@
 // Created and owned by engine
 #pragma once
-#include <array>
 #include <glm/vec2.hpp>
+#include <array>
 
 namespace eng
 {
@@ -15,6 +15,8 @@ namespace eng
 		InputManager& operator=(InputManager&&) = delete; // move operator
 
 	public:
+		void ClearStates();
+
 		void SetKeyPressed(int key, bool pressed);
 		bool IsKeyPressed(int key);
 
@@ -35,8 +37,6 @@ namespace eng
 
 		void SetMousePositionChanged(bool changed);
 		bool IsMousePositionChanged() const;
-
-		void ClearStates();
 
 	private:
 		std::array<bool, 512> m_keys = { false };

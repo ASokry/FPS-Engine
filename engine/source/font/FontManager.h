@@ -1,5 +1,4 @@
 #pragma once
-
 #include "font/Font.h"
 #include <memory>
 #include <unordered_map>
@@ -11,9 +10,11 @@ namespace eng
 	{
 	public:
 		~FontManager();
+
 		void Init();
-		std::shared_ptr<Font> GetFont(const std::string& path, int size);
 		void Shutdown();
+
+		std::shared_ptr<Font> GetFont(const std::string& path, int size);
 
 	private:
 		FT_Library m_fontLibrary = nullptr;

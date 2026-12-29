@@ -16,13 +16,13 @@ namespace eng
 	class CollisionObject
 	{
 	public:
-		CollisionObjectType GetCollisionObjectType();
-
 		void AddContactListener(IContactListener* listener);
 		void RemoveContactListener(IContactListener* listener);
 
 		void SetOwner(GameObject* owner);
 		GameObject* GetOwner() const;
+
+		CollisionObjectType GetCollisionObjectType();
 
 	protected:
 		void DispatchContactEvent(CollisionObject* obj, const glm::vec3& pos, const glm::vec3& norm);

@@ -11,15 +11,18 @@ namespace eng
 		COMPONENT(InteractionComponent)
 	public:
 		~InteractionComponent();
+
 		void Init() override;
 		void LoadProperties(const nlohmann::json& json) override;
 
-		static std::vector<InteractionComponent*>& GetAll();
-
-		const std::string& GetText() const;
 		void Interact(GameObject* user);
+
 		void SetActive(bool active);
 		bool IsActive() const;
+
+		const std::string& GetText() const;
+
+		static std::vector<InteractionComponent*>& GetAll();
 
 		std::function<void(GameObject*)> onInteract;
 

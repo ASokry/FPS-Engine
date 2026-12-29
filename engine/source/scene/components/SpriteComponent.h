@@ -1,8 +1,7 @@
 #pragma once
-
 #include "scene/Component.h"
-#include <glm/vec4.hpp>
 #include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
 #include <memory>
 
 namespace eng

@@ -1,9 +1,9 @@
 #include "Game.h"
-#include "Player.h"
+#include "Grenade.h"
 #include "Gun.h"
 #include "ImpactMarker.h"
-#include "Grenade.h"
 #include "JumpPlatform.h"
+#include "Player.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 

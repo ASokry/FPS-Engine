@@ -15,12 +15,12 @@ namespace eng
 		KinematicCharacterController(float radius, float height, const glm::vec3& position);
 		~KinematicCharacterController();
 
-		glm::vec3 GetPosition() const;
-		glm::quat GetRotation() const;
-
 		void Walk(const glm::vec3& direction);
 		void Jump(const glm::vec3& direction);
+
 		bool OnGround() const;
+		glm::vec3 GetPosition() const;
+		glm::quat GetRotation() const;
 
 	private:
 		float m_height = 1.2f;

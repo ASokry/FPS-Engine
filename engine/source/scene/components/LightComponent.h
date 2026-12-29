@@ -1,5 +1,4 @@
 #pragma once
-
 #include "scene/Component.h"
 #include <glm/vec3.hpp>
 

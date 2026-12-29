@@ -1,13 +1,42 @@
 #include "scene/components/ui/CanvasComponent.h"
-#include "scene/components/ui/UIElementComponent.h"
-#include "scene/components/ui/RectTransformComponent.h"
-#include "scene/GameObject.h"
+#include "Engine.h"
 #include "graphics/VertexLayout.h"
 #include "render/Mesh.h"
-#include "Engine.h"
+#include "scene/GameObject.h"
+#include "scene/components/ui/RectTransformComponent.h"
+#include "scene/components/ui/UIElementComponent.h"
 
 namespace eng
 {
+	void CanvasComponent::Init()
+	{
+		VertexLayout layout;
+		// Position
+		layout.elements.push_back({
+			VertexElement::PositionIndex, 
+			2,
+			GL_FLOAT,
+			0
+			});
+		// Color
+		layout.elements.push_back({
+			VertexElement::ColorIndex,
+			4,
+			GL_FLOAT,
+			sizeof(float) * 2
+			});
+		// UV
+		layout.elements.push_back({
+			VertexElement::UVIndex,
+			2,
+			GL_FLOAT,
+			sizeof(float) * 6
+			});
+		layout.stride = sizeof(float) * 8;
+		
+		m_mesh = std::make_shared<Mesh>(layout, m_vertices, m_indices);
+	}
+
 	void CanvasComponent::LoadProperties(const nlohmann::json& json)
 	{
 		bool active = json.value("active", true);
@@ -40,33 +69,11 @@ namespace eng
 		Flush();
 	}
 
-	void CanvasComponent::Init()
+	void CanvasComponent::BeginRendering()
 	{
-		VertexLayout layout;
-		// Position
-		layout.elements.push_back({
-			VertexElement::PositionIndex, 
-			2,
-			GL_FLOAT,
-			0
-			});
-		// Color
-		layout.elements.push_back({
-			VertexElement::ColorIndex,
-			4,
-			GL_FLOAT,
-			sizeof(float) * 2
-			});
-		// UV
-		layout.elements.push_back({
-			VertexElement::UVIndex,
-			2,
-			GL_FLOAT,
-			sizeof(float) * 6
-			});
-		layout.stride = sizeof(float) * 8;
-		
-		m_mesh = std::make_shared<Mesh>(layout, m_vertices, m_indices);
+		m_vertices.clear();
+		m_indices.clear();
+		m_batches.clear();
 	}
 
 	void CanvasComponent::Render(UIElementComponent* element)
@@ -86,13 +93,6 @@ namespace eng
 				Render(comp);
 			}
 		}
-	}
-
-	void CanvasComponent::BeginRendering()
-	{
-		m_vertices.clear();
-		m_indices.clear();
-		m_batches.clear();
 	}
 
 	void CanvasComponent::Flush()

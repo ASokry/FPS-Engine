@@ -13,10 +13,13 @@ namespace eng
 	{
 	public:
 		~Audio();
-		void SetPosition(const glm::vec3& position);
+
 		void Play(bool loop = false);
 		void Stop();
 		bool IsPlaying() const;
+
+		void SetPosition(const glm::vec3& position);
+
 		void SetVolume(float volume);
 		float GetVolume() const;
 

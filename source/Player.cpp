@@ -1,16 +1,15 @@
 #include "Player.h"
-#include "Gun.h"
 #include "Grenade.h"
-#include <iostream>
-#include <algorithm>
+#include "Gun.h"
 #include <GLFW/glfw3.h>
+#include <algorithm>
+#include <cmath>
+#include <iostream>
 
 void Player::Init()
 {
     m_audioComponent = GetComponent<eng::AudioComponent>();
     m_playerControllerComponent = GetComponent<eng::PlayerControllerComponent>();
-
-    m_grenades.emplace("FragGrenade", 0);
 
     m_cameraComponent = GetComponent<eng::CameraComponent>();
     if (m_cameraComponent)
@@ -18,6 +17,7 @@ void Player::Init()
         m_normalFov = m_cameraComponent->GetFov();
     }
 
+    m_grenades.emplace("FragGrenade", 0);
     PickUpGun("scenes/prefabs/guns/sten_gun.prefab");
 }
 
@@ -25,12 +25,19 @@ void Player::Update(float deltaTime)
 {
     auto& input = eng::Engine::GetInstance().GetInputManager();
     UpdateAim(input, deltaTime);
+    UpdateRecoil(deltaTime);
+    UpdateMoveSpeed();
 
     eng::GameObject::Update(deltaTime);
 
     if (input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
     {
         FireGun();
+    }
+
+    if (m_gun && input.IsKeyPressed(GLFW_KEY_R))
+    {
+        m_gun->Reload();
     }
 
     bool grenadePressed = input.IsKeyPressed(GLFW_KEY_Q);
@@ -52,10 +59,12 @@ void Player::Update(float deltaTime)
 
     CheckForInteraction(input);
 
+    UpdateAmmoText();
+    
     PlayWalkAudio(input);
 }
 
-void Player::PickUpGun(const std::string& prefabPath)
+Gun* Player::PickUpGun(const std::string& prefabPath)
 {
     DropGun();
 
@@ -65,6 +74,7 @@ void Player::PickUpGun(const std::string& prefabPath)
     {
         m_gun->SetHeld(true);
     }
+    return m_gun;
 }
 
 void Player::DropGun()
@@ -86,6 +96,7 @@ void Player::DropGun()
 
     if (auto dropped = m_scene->SpawnPrefab<Gun>(m_gun->GetPrefabPath(), pos, m_rotation, m_parent))
     {
+        dropped->SetAmmo(m_gun->GetAmmo(), m_gun->GetReserveAmmo());
         if (auto physics = dropped->GetComponent<eng::PhysicsComponent>())
         {
             physics->GetRigidBody()->ApplyImpulse(lookDir * 15.0f);
@@ -101,6 +112,91 @@ void Player::AddGrenade(std::string name)
     m_grenades[name]++;
 }
 
+void Player::UpdateAim(eng::InputManager& input, float deltaTime)
+{
+    bool aiming = m_gun && !m_gun->IsReloading() && input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT);
+    if (!aiming && m_aimAmount <= 0.0f)
+    {
+        return;
+    }
+
+    if (m_gun)
+    {
+        m_aimTime = m_gun->GetStats().aimTime;
+        m_aimFov = m_gun->GetStats().aimFov;
+    }
+
+    float step = deltaTime / m_aimTime;
+    m_aimAmount = std::clamp(m_aimAmount + (aiming ? step : -step), 0.0f, 1.0f);
+
+    // Start and stop gently
+    float blend = m_aimAmount * m_aimAmount * (3.0f - 2.0f * m_aimAmount);
+
+    if (m_gun)
+    {
+        m_gun->SetPosition(glm::mix(m_gunHoldPosition, m_gun->GetStats().aimPosition, blend));
+    }
+
+    float fov = glm::mix(m_normalFov, m_aimFov, blend);
+    if (m_cameraComponent)
+    {
+        m_cameraComponent->SetFov(fov);
+    }
+    if (m_playerControllerComponent)
+    {
+        m_playerControllerComponent->SetSensitivityScale(fov / m_normalFov);
+    }
+}
+
+void Player::UpdateRecoil(float deltaTime)
+{
+    // The kick fades back to 0, and the view quickly follows it
+    m_recoilTarget *= std::exp(-m_recoilRecovery * deltaTime);
+    glm::vec2 newRecoil = glm::mix(m_recoil, m_recoilTarget, 1.0f - std::exp(-m_recoilSpeed * deltaTime));
+
+    // Only add the change, so the player can still move the mouse freely
+    glm::vec2 change = newRecoil - m_recoil;
+    m_recoil = newRecoil;
+    if (m_playerControllerComponent)
+    {
+        m_playerControllerComponent->AddLook(change.x, change.y);
+    }
+}
+
+void Player::UpdateMoveSpeed()
+{
+    if (m_playerControllerComponent)
+    {
+        float mobility = m_gun ? m_gun->GetStats().mobility : 1.0f;
+        m_playerControllerComponent->SetSpeedScale(mobility * glm::mix(1.0f, m_aimMoveScale, m_aimAmount));
+    }
+}
+
+void Player::UpdateAmmoText()
+{
+    if (!m_ammoText)
+    {
+        if (auto ammoObject = m_scene->FindObjectByName("AmmoText"))
+        {
+            m_ammoText = ammoObject->GetComponent<eng::TextComponent>();
+        }
+    }
+    if (m_ammoText)
+    {
+        m_ammoText->SetText(m_gun
+            ? std::to_string(m_gun->GetAmmo()) + " / " + std::to_string(m_gun->GetReserveAmmo())
+            : "");
+    }
+}
+
+void Player::FireGun()
+{
+    if (m_gun && m_gun->Shoot(GetWorldPosition(), m_rotation, m_aimAmount))
+    {
+        m_recoilTarget += m_gun->GetRecoil();
+    }
+}
+
 void Player::ThrowGrenade()
 {
     if (m_grenades["FragGrenade"] <= 0)
@@ -114,46 +210,6 @@ void Player::ThrowGrenade()
     {
         grenade->LaunchGrenade(front);
         m_grenades["FragGrenade"]--;
-    }
-}
-
-void Player::UpdateAim(eng::InputManager& input, float deltaTime)
-{
-    bool aiming = m_gun && input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT);
-    if (!aiming && m_aimAmount <= 0.0f)
-    {
-        return;
-    }
-
-    float step = deltaTime / m_aimTime;
-    m_aimAmount = std::clamp(m_aimAmount + (aiming ? step : -step), 0.0f, 1.0f);
-
-    // Start and stop gently
-    float blend = m_aimAmount * m_aimAmount * (3.0f - 2.0f * m_aimAmount);
-
-    if (m_gun)
-    {
-        m_aimFov = m_gun->GetAimFov();
-        m_gun->SetPosition(glm::mix(m_gunHoldPosition, m_gun->GetAimPosition(), blend));
-    }
-
-    float fov = glm::mix(m_normalFov, m_aimFov, blend);
-    if (m_cameraComponent)
-    {
-        m_cameraComponent->SetFov(fov);
-    }
-    if (m_playerControllerComponent)
-    {
-        m_playerControllerComponent->SetSensitivityScale(fov / m_normalFov);
-        m_playerControllerComponent->SetSpeedScale(glm::mix(1.0f, m_aimMoveScale, blend));
-    }
-}
-
-void Player::FireGun()
-{
-    if (m_gun)
-    {
-        m_gun->Shoot(GetWorldPosition(), m_rotation * glm::vec3(0.0f, 0.0f, -1.0f));
     }
 }
 

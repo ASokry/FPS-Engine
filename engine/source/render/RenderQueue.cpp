@@ -1,8 +1,8 @@
 #include "render/RenderQueue.h"
-#include "render/Mesh.h"
-#include "render/Material.h"
 #include "graphics/GraphicsAPI.h"
 #include "graphics/ShaderProgram.h"
+#include "render/Material.h"
+#include "render/Mesh.h"
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace eng
@@ -10,6 +10,11 @@ namespace eng
 	void RenderQueue::Init()
 	{
 		m_mesh2D = Mesh::CreatePlane();
+	}
+
+	void RenderQueue::Shutdown()
+	{
+		m_mesh2D.reset();
 	}
 
 	void RenderQueue::Submit(const RenderCommand& command)
@@ -113,10 +118,5 @@ namespace eng
 		graphicsAPI.SetBlendMode(BlendMode::Disabled);
 		graphicsAPI.SetDepthTestEnable(true);
 		m_commandsUI.clear();
-	}
-
-	void RenderQueue::Shutdown()
-	{
-		m_mesh2D.reset();
 	}
 }

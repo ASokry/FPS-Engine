@@ -2,6 +2,14 @@
 
 namespace eng 
 {
+	void InputManager::ClearStates()
+	{
+		SetMousePositionOld(m_mousePositionCurrent);
+		SetMousePositionChanged(false);
+		m_mouseKeyPressed.fill(false);
+		m_mouseKeyReleased.fill(false);
+	}
+
 	void InputManager::SetKeyPressed(int key, bool pressed)
 	{
 		if (key < 0 || key >= static_cast<int>(m_keys.size()))
@@ -103,13 +111,5 @@ namespace eng
 	bool InputManager::IsMousePositionChanged() const
 	{
 		return m_mousePositionChanged;
-	}
-
-	void InputManager::ClearStates()
-	{
-		SetMousePositionOld(m_mousePositionCurrent);
-		SetMousePositionChanged(false);
-		m_mouseKeyPressed.fill(false);
-		m_mouseKeyReleased.fill(false);
 	}
 }

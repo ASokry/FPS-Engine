@@ -1,8 +1,8 @@
 #pragma once
-#include <memory>
-#include <unordered_map>
-#include <string>
 #include <glm/vec3.hpp>
+#include <memory>
+#include <string>
+#include <unordered_map>
 
 namespace eng
 {
@@ -12,13 +12,15 @@ namespace eng
 	class Material
 	{
 	public:
+		void Bind();
+
 		void SetShaderProgram(const std::shared_ptr<ShaderProgram>& shaderProgram);
 		ShaderProgram* GetShaderProgram();
+
 		void SetParam(const std::string& name, float value);
 		void SetParam(const std::string& name, float v0, float v1);
 		void SetParam(const std::string& name, const glm::vec3& value);
 		void SetParam(const std::string& name, const std::shared_ptr<Texture>& texture);
-		void Bind();
 
 		static std::shared_ptr<Material> Load(const std::string& path);
 

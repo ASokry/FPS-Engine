@@ -1,6 +1,6 @@
 #pragma once
-#include "GL/glew.h"
 #include "graphics/VertexLayout.h"
+#include "GL/glew.h"
 #include <glm/vec3.hpp>
 #include <memory>
 #include <string>

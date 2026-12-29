@@ -1,21 +1,21 @@
 #include "scene/Scene.h"
+#include "Engine.h"
 #include "scene/components/AnimationComponent.h"
+#include "scene/components/AudioComponent.h"
+#include "scene/components/AudioListenerComponent.h"
 #include "scene/components/CameraComponent.h"
+#include "scene/components/HealthComponent.h"
+#include "scene/components/InteractionComponent.h"
 #include "scene/components/LightComponent.h"
 #include "scene/components/MeshComponent.h"
 #include "scene/components/PhysicsComponent.h"
 #include "scene/components/PlayerControllerComponent.h"
-#include "scene/components/AudioComponent.h"
-#include "scene/components/AudioListenerComponent.h"
 #include "scene/components/SpriteComponent.h"
-#include "scene/components/InteractionComponent.h"
-#include "scene/components/HealthComponent.h"
-#include "scene/components/ui/UIElementComponent.h"
-#include "scene/components/ui/CanvasComponent.h"
-#include "scene/components/ui/TextComponent.h"
 #include "scene/components/ui/ButtonComponent.h"
+#include "scene/components/ui/CanvasComponent.h"
 #include "scene/components/ui/RectTransformComponent.h"
-#include "Engine.h"
+#include "scene/components/ui/TextComponent.h"
+#include "scene/components/ui/UIElementComponent.h"
 #include <iostream>
 
 namespace eng
@@ -233,6 +233,28 @@ namespace eng
 		return result;
 	}
 
+	GameObject* Scene::SpawnPrefab(const std::string& path, const glm::vec3& position,
+		const glm::quat& rotation, GameObject* parent)
+	{
+		auto it = m_prefabs.find(path);
+		if (it == m_prefabs.end()) // first time: read the file
+		{
+			const std::string contents = Engine::GetInstance().GetFileSystem().LoadAssetFileText(path);
+			auto json = nlohmann::json::parse(contents, nullptr, false);
+			if (!json.is_object())
+			{
+				std::cerr << "Failed to load prefab: " << path << std::endl;
+				return nullptr;
+			}
+			it = m_prefabs.emplace(path, json).first;
+		}
+
+		auto data = it->second;
+		data["position"] = { { "x", position.x },{ "y", position.y },{ "z", position.z } };
+		data["rotation"] = { { "x", rotation.x },{ "y", rotation.y },{ "z", rotation.z },{ "w", rotation.w } };
+		return LoadObject(data, parent);
+	}
+
 	GameObject* Scene::FindObjectByName(const std::string& name)
 	{
 		for (auto& obj : m_objects)
@@ -245,6 +267,16 @@ namespace eng
 		return nullptr;
 	}
 
+	std::vector<LightData> Scene::CollectLights()
+	{
+		std::vector<LightData> lights;
+		for (auto& obj : m_objects)
+		{
+			CollectLightsRecursive(obj.get(), lights);
+		}
+		return lights;
+	}
+
 	void Scene::SetMainCamera(GameObject* camera)
 	{
 		// usually renders from one camera at a time
@@ -254,16 +286,6 @@ namespace eng
 	GameObject* Scene::GetMainCamera()
 	{
 		return m_mainCamera;
-	}
-
-	std::vector<LightData> Scene::CollectLights()
-	{
-		std::vector<LightData> lights;
-		for (auto& obj : m_objects)
-		{
-			CollectLightsRecursive(obj.get(), lights);
-		}
-		return lights;
 	}
 
 	std::shared_ptr<Scene> Scene::Load(const std::string& path)
@@ -321,44 +343,6 @@ namespace eng
 		}
 
 		return result;
-	}
-
-	GameObject* Scene::SpawnPrefab(const std::string& path, const glm::vec3& position,
-		const glm::quat& rotation, GameObject* parent)
-	{
-		auto it = m_prefabs.find(path);
-		if (it == m_prefabs.end()) // first time: read the file
-		{
-			const std::string contents = Engine::GetInstance().GetFileSystem().LoadAssetFileText(path);
-			auto json = nlohmann::json::parse(contents, nullptr, false);
-			if (!json.is_object())
-			{
-				std::cerr << "Failed to load prefab: " << path << std::endl;
-				return nullptr;
-			}
-			it = m_prefabs.emplace(path, json).first;
-		}
-
-		auto data = it->second;
-		data["position"] = { { "x", position.x },{ "y", position.y },{ "z", position.z } };
-		data["rotation"] = { { "x", rotation.x },{ "y", rotation.y },{ "z", rotation.z },{ "w", rotation.w } };
-		return LoadObject(data, parent);
-	}
-
-	void Scene::CollectLightsRecursive(GameObject* obj, std::vector<LightData>& out)
-	{
-		if (auto light = obj->GetComponent<LightComponent>())
-		{
-			LightData data;
-			data.color = light->GetColor();
-			data.position = obj->GetWorldPosition();
-			out.push_back(data);
-		}
-
-		for (auto& child : obj->m_children)
-		{
-			CollectLightsRecursive(child.get(), out);
-		}
 	}
 
 	GameObject* Scene::LoadObject(const nlohmann::json& jsonObject, GameObject* parent)
@@ -469,5 +453,21 @@ namespace eng
 
 		gameObject->Init();
 		return gameObject;
+	}
+
+	void Scene::CollectLightsRecursive(GameObject* obj, std::vector<LightData>& out)
+	{
+		if (auto light = obj->GetComponent<LightComponent>())
+		{
+			LightData data;
+			data.color = light->GetColor();
+			data.position = obj->GetWorldPosition();
+			out.push_back(data);
+		}
+
+		for (auto& child : obj->m_children)
+		{
+			CollectLightsRecursive(child.get(), out);
+		}
 	}
 }

@@ -4,17 +4,17 @@ namespace eng
 {
 	size_t Component::nextId = 1;
 
+	void Component::Init()
+	{
+
+	}
+
 	void Component::LoadProperties(const nlohmann::json& json)
 	{
 
 	}
 
 	void Component::Update(float deltaTime)
-	{
-
-	}
-
-	void Component::Init()
 	{
 
 	}

@@ -1,32 +1,11 @@
 #include "scene/components/ui/UIInputSystem.h"
+#include "Engine.h"
 #include "scene/components/ui/CanvasComponent.h"
 #include "scene/components/ui/UIElementComponent.h"
-#include "Engine.h"
-
 #include <GLFW/glfw3.h>
 
 namespace eng
 {
-	void UIInputSystem::SetActive(bool active)
-	{
-		m_active = active;
-	}
-
-	bool UIInputSystem::IsActive() const
-	{
-		return m_active;
-	}
-
-	void UIInputSystem::SetCanvas(CanvasComponent * canvas)
-	{
-		m_activeCanvas = canvas;
-	}
-
-	CanvasComponent* UIInputSystem::GetCanvas()
-	{
-		return m_activeCanvas;
-	}
-
 	void UIInputSystem::Update(float deltaTime)
 	{
 		if (!m_active || !m_activeCanvas || !m_activeCanvas->IsActive())
@@ -108,5 +87,25 @@ namespace eng
 			}
 		}
 		return result;
+	}
+
+	void UIInputSystem::SetActive(bool active)
+	{
+		m_active = active;
+	}
+
+	bool UIInputSystem::IsActive() const
+	{
+		return m_active;
+	}
+
+	void UIInputSystem::SetCanvas(CanvasComponent * canvas)
+	{
+		m_activeCanvas = canvas;
+	}
+
+	CanvasComponent* UIInputSystem::GetCanvas()
+	{
+		return m_activeCanvas;
 	}
 }

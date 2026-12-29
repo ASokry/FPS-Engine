@@ -1781,6 +1781,60 @@
               ]
             }
           ]
+        },
+        {
+          "name": "AmmoHUD",
+          "components": [
+            { "type": "CanvasComponent" },
+            {
+              "type": "RectTransformComponent",
+              "anchor": {
+                "x": 1.0,
+                "y": 0.0
+              },
+              "pivot": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          ],
+          "children": [
+            {
+              "name": "AmmoText",
+              "position": {
+                "x": -40,
+                "y": 40,
+                "z": 0
+              },
+              "components": [
+                {
+                  "type": "TextComponent",
+                  "text": "",
+                  "font": {
+                    "path": "fonts/OperationNapalm-Regular.ttf",
+                    "size": 36
+                  },
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  }
+                },
+                {
+                  "type": "RectTransformComponent",
+                  "anchor": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "pivot": {
+                    "x": 1.0,
+                    "y": 0.0
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },

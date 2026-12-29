@@ -20,18 +20,20 @@ namespace eng
 	public:
 		RigidBody(BodyType type, const std::shared_ptr<Collider>& collider, float mass, float friction);
 		~RigidBody();
-		btRigidBody* GetBody();
-		void SetAddedToWorld(bool added);
-		bool IsAddedToWorld() const;
 
-		BodyType GetType() const;
+		void ApplyImpulse(const glm::vec3& impulse);
 
 		void SetPosition(const glm::vec3& pos);
 		glm::vec3 GetPosition() const;
+
 		void SetRotation(const glm::quat& rot);
 		glm::quat GetRotation() const;
 
-		void ApplyImpulse(const glm::vec3& impulse);
+		void SetAddedToWorld(bool added);
+		bool IsAddedToWorld() const;
+
+		btRigidBody* GetBody();
+		BodyType GetType() const;
 
 	private:
 		std::unique_ptr<btRigidBody> m_body;

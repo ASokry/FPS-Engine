@@ -1,16 +1,16 @@
 #pragma once
-#include "input/InputManager.h"
-#include "graphics/GraphicsAPI.h"
-#include "graphics/Texture.h"
-#include "render/RenderQueue.h"
-#include "scene/Scene.h"
-#include "io/FileSystem.h"
-#include "physics/PhysicsManager.h"
 #include "audio/AudioManager.h"
 #include "font/FontManager.h"
+#include "graphics/GraphicsAPI.h"
+#include "graphics/Texture.h"
+#include "input/InputManager.h"
+#include "io/FileSystem.h"
+#include "physics/PhysicsManager.h"
+#include "render/RenderQueue.h"
+#include "scene/Scene.h"
 #include "scene/components/ui/UIInputSystem.h"
-#include <memory>
 #include <chrono>
+#include <memory>
 
 struct GLFWwindow;
 namespace eng
@@ -32,10 +32,16 @@ namespace eng
 		bool Init(int width, int height);
 		void Run();
 		void Destroy();
-		void SetCursorEnabled(bool enabled);
 
 		void SetApplication(Application* app);
 		Application* GetApplication();
+
+		void SetScene(const std::shared_ptr<Scene>& scene);
+		const std::shared_ptr<Scene>& GetScene();
+
+		void SetPaused(bool paused);
+		void SetCursorEnabled(bool enabled);
+
 		InputManager& GetInputManager();
 		GraphicsAPI& GetGraphicsAPI();
 		RenderQueue& GetRenderQueue();
@@ -45,11 +51,6 @@ namespace eng
 		AudioManager& GetAudioManager();
 		FontManager& GetFontManager();
 		UIInputSystem& GetUIInputSystem();
-
-		void SetScene(const std::shared_ptr<Scene>& scene);
-		const std::shared_ptr<Scene>& GetScene();
-
-		void SetPaused(bool paused);
 
 	private:
 		std::unique_ptr<Application> m_application;

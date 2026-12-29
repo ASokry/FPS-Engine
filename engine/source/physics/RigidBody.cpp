@@ -55,24 +55,16 @@ namespace eng
 		}
 	}
 
-	btRigidBody* RigidBody::GetBody()
+	void RigidBody::ApplyImpulse(const glm::vec3& impulse)
 	{
-		return m_body.get();
-	}
-
-	void RigidBody::SetAddedToWorld(bool added)
-	{
-		m_addedToWorld = added;
-	}
-
-	bool RigidBody::IsAddedToWorld() const
-	{
-		return m_addedToWorld;
-	}
-
-	BodyType RigidBody::GetType() const
-	{
-		return m_type;
+		if (!m_body)
+		{
+			return;
+		}
+		m_body->activate();
+		m_body->applyCentralImpulse(btVector3(
+			btScalar(impulse.x), btScalar(impulse.y), btScalar(impulse.z)
+		));
 	}
 
 	void RigidBody::SetPosition(const glm::vec3& pos)
@@ -127,15 +119,23 @@ namespace eng
 		return glm::quat(rot.w(), rot.x(), rot.y(), rot.z());
 	}
 
-	void RigidBody::ApplyImpulse(const glm::vec3& impulse)
+	void RigidBody::SetAddedToWorld(bool added)
 	{
-		if (!m_body)
-		{
-			return;
-		}
-		m_body->activate();
-		m_body->applyCentralImpulse(btVector3(
-			btScalar(impulse.x), btScalar(impulse.y), btScalar(impulse.z)
-		));
+		m_addedToWorld = added;
+	}
+
+	bool RigidBody::IsAddedToWorld() const
+	{
+		return m_addedToWorld;
+	}
+
+	btRigidBody* RigidBody::GetBody()
+	{
+		return m_body.get();
+	}
+
+	BodyType RigidBody::GetType() const
+	{
+		return m_type;
 	}
 }

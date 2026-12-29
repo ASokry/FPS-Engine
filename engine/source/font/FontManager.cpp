@@ -25,6 +25,11 @@ namespace eng
 		}
 	}
 
+	void FontManager::Shutdown()
+	{
+		m_fonts.clear();
+	}
+
 	std::shared_ptr<Font> FontManager::GetFont(const std::string& path, int size)
 	{
 		auto fontFamilyIt = m_fonts.find(path);
@@ -131,10 +136,5 @@ namespace eng
 		FT_Done_Face(face);
 
 		return font;
-	}
-
-	void FontManager::Shutdown()
-	{
-		m_fonts.clear();
 	}
 }

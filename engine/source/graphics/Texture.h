@@ -11,9 +11,10 @@ namespace eng
 	public:
 		Texture(int width, int height, int numChannels, unsigned char* data);
 		~Texture();
-		GLuint GetID() const;
+
 		void Init(int width, int height, int numChannels, unsigned char* data);
 
+		GLuint GetID() const;
 		int GetWidth() const;
 		int GetHeight() const;
 
@@ -29,8 +30,9 @@ namespace eng
 	class TextureManager
 	{
 	public:
-		std::shared_ptr<Texture> GetOrLoadTexture(const std::string& path);
 		void Shutdown();
+
+		std::shared_ptr<Texture> GetOrLoadTexture(const std::string& path);
 		const std::shared_ptr<Texture>& GetWhiteTexture();
 
 	private:

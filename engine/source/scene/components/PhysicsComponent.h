@@ -1,6 +1,6 @@
 #pragma once
-#include "scene/Component.h"
 #include "physics/RigidBody.h"
+#include "scene/Component.h"
 
 namespace eng
 {
@@ -11,8 +11,8 @@ namespace eng
 		PhysicsComponent() = default;
 		PhysicsComponent(const std::shared_ptr<RigidBody>& body);
 
-		void LoadProperties(const nlohmann::json& json) override;
 		void Init() override;
+		void LoadProperties(const nlohmann::json& json) override;
 		void Update(float deltaTime) override;
 
 		void SetRigidBody(const std::shared_ptr<RigidBody>& body);

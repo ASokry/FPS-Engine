@@ -1,6 +1,6 @@
 #include "scene/components/PlayerControllerComponent.h"
-#include "input/InputManager.h"
 #include "Engine.h"
+#include "input/InputManager.h"
 #include <GLFW/glfw3.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/vec4.hpp>
@@ -80,13 +80,14 @@ namespace eng
 		m_owner->SetPosition(m_kinematicController->GetPosition());
 	}
 
-	bool PlayerControllerComponent::OnGround() const
+	void PlayerControllerComponent::AddLook(float yaw, float pitch)
 	{
-		if (m_kinematicController)
-		{
-			return m_kinematicController->OnGround();
-		}
-		return false;
+		m_yRot += yaw;
+		m_xRot = std::clamp(m_xRot + pitch, -89.0f, 89.0f);
+
+		glm::quat yRot = glm::angleAxis(glm::radians(m_yRot), glm::vec3(0.0f, 1.0f, 0.0f));
+		glm::quat xRot = glm::angleAxis(glm::radians(m_xRot), glm::vec3(1.0f, 0.0f, 0.0f));
+		m_owner->SetRotation(glm::normalize(yRot * xRot));
 	}
 
 	void PlayerControllerComponent::SetSensitivityScale(float scale)
@@ -97,5 +98,14 @@ namespace eng
 	void PlayerControllerComponent::SetSpeedScale(float scale)
 	{ 
 		m_speedScale = scale;
+	}
+
+	bool PlayerControllerComponent::OnGround() const
+	{
+		if (m_kinematicController)
+		{
+			return m_kinematicController->OnGround();
+		}
+		return false;
 	}
 }

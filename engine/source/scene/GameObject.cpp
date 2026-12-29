@@ -1,17 +1,17 @@
 #include "scene/GameObject.h"
 #include "Engine.h"
-#include "graphics/VertexLayout.h"
 #include "graphics/Texture.h"
+#include "graphics/VertexLayout.h"
 #include "render/Material.h"
 #include "render/Mesh.h"
-#include "scene/components/MeshComponent.h"
 #include "scene/components/AnimationComponent.h"
+#include "scene/components/MeshComponent.h"
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <cmath>
 #include <iostream>
 
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/glm.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_decompose.hpp>
 
@@ -56,53 +56,9 @@ namespace eng
 		}
 	}
 
-	const std::string& GameObject::GetName() const
-	{
-		return m_name;
-	}
-
-	void GameObject::SetName(const std::string& name)
-	{
-		m_name = name;
-	}
-
-	GameObject* GameObject::GetParent()
-	{
-		return m_parent;
-	}
-
-	bool GameObject::SetParent(GameObject* parent)
-	{
-		if (!m_scene)
-		{
-			return false;
-		}
-		return m_scene->SetParent(this, parent);
-	}
-
-	Scene* GameObject::GetScene()
-	{
-		return m_scene;
-	}
-
-	bool GameObject::IsAlive()
-	{
-		return m_isAlive;
-	}
-
 	void GameObject::MarkForDestroy()
 	{
 		m_isAlive = false;
-	}
-
-	void GameObject::SetActive(bool active)
-	{
-		m_active = active;
-	}
-
-	bool GameObject::IsActive() const
-	{
-		return m_active;
 	}
 
 	void GameObject::AddComponent(Component* component)
@@ -139,31 +95,58 @@ namespace eng
 		return m_children;
 	}
 
-	const glm::vec3& GameObject::GetPosition() const
+	void GameObject::SetName(const std::string& name)
 	{
-		return m_position;
+		m_name = name;
 	}
 
-	glm::vec3 GameObject::GetWorldPosition() const
+	const std::string& GameObject::GetName() const
 	{
-		glm::vec4 hom = GetWorldTransform() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-		return glm::vec3(hom) / hom.w;
+		return m_name;
 	}
 
-	glm::vec2 GameObject::GetPosition2D() const
+	bool GameObject::SetParent(GameObject* parent)
 	{
-		return glm::vec2(m_position);
+		if (!m_scene)
+		{
+			return false;
+		}
+		return m_scene->SetParent(this, parent);
 	}
 
-	glm::vec2 GameObject::GetWorldPosition2D() const
+	GameObject* GameObject::GetParent()
 	{
-		glm::vec4 hom = GetWorldTransform2D() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-		return glm::vec3(hom) / hom.w;
+		return m_parent;
+	}
+
+	void GameObject::SetActive(bool active)
+	{
+		m_active = active;
+	}
+
+	bool GameObject::IsActive() const
+	{
+		return m_active;
+	}
+
+	bool GameObject::IsAlive()
+	{
+		return m_isAlive;
+	}
+
+	Scene* GameObject::GetScene()
+	{
+		return m_scene;
 	}
 
 	void GameObject::SetPosition(const glm::vec3& pos)
 	{
 		m_position = pos;
+	}
+
+	const glm::vec3& GameObject::GetPosition() const
+	{
+		return m_position;
 	}
 
 	void GameObject::SetWorldPosition(const glm::vec3& pos)
@@ -181,36 +164,36 @@ namespace eng
 		}
 	}
 
+	glm::vec3 GameObject::GetWorldPosition() const
+	{
+		glm::vec4 hom = GetWorldTransform() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+		return glm::vec3(hom) / hom.w;
+	}
+
 	void GameObject::SetPosition2D(const glm::vec2& pos)
 	{
 		m_position = glm::vec3(pos, 0.0f);
 	}
 
-	const glm::quat& GameObject::GetRotation() const
+	glm::vec2 GameObject::GetPosition2D() const
 	{
-		return m_rotation;
+		return glm::vec2(m_position);
 	}
 
-	glm::quat GameObject::GetWorldRotation()
+	glm::vec2 GameObject::GetWorldPosition2D() const
 	{
-		if (m_parent)
-		{
-			return m_parent->GetWorldRotation() * m_rotation;
-		}
-		else
-		{
-			return m_rotation;
-		}
-	}
-
-	float GameObject::GetRotation2D() const
-	{
-		return 2.0f * std::atan2(m_rotation.z, m_rotation.w);
+		glm::vec4 hom = GetWorldTransform2D() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+		return glm::vec3(hom) / hom.w;
 	}
 
 	void GameObject::SetRotation(const glm::quat& rot)
 	{
 		m_rotation = rot;
+	}
+
+	const glm::quat& GameObject::GetRotation() const
+	{
+		return m_rotation;
 	}
 
 	void GameObject::SetWorldRotation(const glm::quat& rot)
@@ -228,19 +211,26 @@ namespace eng
 		}
 	}
 
+	glm::quat GameObject::GetWorldRotation()
+	{
+		if (m_parent)
+		{
+			return m_parent->GetWorldRotation() * m_rotation;
+		}
+		else
+		{
+			return m_rotation;
+		}
+	}
+
 	void GameObject::SetRotation2D(float rotation)
 	{
 		m_rotation = glm::angleAxis(rotation, glm::vec3(0.0f, 0.0f, 1.0f));
 	}
 
-	const glm::vec3& GameObject::GetScale() const
+	float GameObject::GetRotation2D() const
 	{
-		return m_scale;
-	}
-
-	glm::vec2 GameObject::GetScale2D() const
-	{
-		return glm::vec2(m_scale);
+		return 2.0f * std::atan2(m_rotation.z, m_rotation.w);
 	}
 
 	void GameObject::SetScale(const glm::vec3& scale)
@@ -248,9 +238,19 @@ namespace eng
 		m_scale = scale;
 	}
 
+	const glm::vec3& GameObject::GetScale() const
+	{
+		return m_scale;
+	}
+
 	void GameObject::SetScale2D(const glm::vec2& scale)
 	{
 		m_scale = glm::vec3(scale, 1.0f);
+	}
+
+	glm::vec2 GameObject::GetScale2D() const
+	{
+		return glm::vec2(m_scale);
 	}
 
 	glm::mat4 GameObject::GetLocalTransform() const

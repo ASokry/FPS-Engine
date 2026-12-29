@@ -15,7 +15,7 @@ namespace eng
 			return;
 		}
 
-		m_time += deltaTime;
+		m_time += deltaTime * m_speed;
 
 		if (m_time > m_clip->duration)
 		{
@@ -25,9 +25,8 @@ namespace eng
 			}
 			else
 			{
-				m_time = 0.0f;
+				m_time = m_clip->duration;
 				m_isPlaying = false;
-				return;
 			}
 		}
 
@@ -57,12 +56,6 @@ namespace eng
 		}
 	}
 
-	void AnimationComponent::SetClip(AnimationClip* clip)
-	{
-		m_clip = clip;
-		BuildBindings();
-	}
-
 	void AnimationComponent::RegisterClip(const std::string& name, const std::shared_ptr<AnimationClip>& clip)
 	{
 		m_clips[name] = clip;
@@ -89,9 +82,26 @@ namespace eng
 		}
 	}
 
+	void AnimationComponent::SetClip(AnimationClip* clip)
+	{
+		m_clip = clip;
+		BuildBindings();
+	}
+
+	void AnimationComponent::SetSpeed(float speed)
+	{
+		m_speed = speed;
+	}
+
 	bool AnimationComponent::IsPlaying() const
 	{
 		return m_isPlaying;
+	}
+
+	float AnimationComponent::GetDuration(const std::string& name) const
+	{
+		auto it = m_clips.find(name);
+		return it != m_clips.end() ? it->second->duration : 0.0f;
 	}
 
 	void AnimationComponent::BuildBindings()

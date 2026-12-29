@@ -10,11 +10,11 @@ namespace eng
 	public:
 		void Update(float deltaTime) override;
 
-		glm::mat4 GetViewMatrix() const;
-		glm::mat4 GetProjectionMatrix(float aspect) const;
-
 		void SetFov(float fov);
 		float GetFov() const;
+
+		glm::mat4 GetViewMatrix() const;
+		glm::mat4 GetProjectionMatrix(float aspect) const;
 
 	private:
 		float m_fov = 60.0f;

@@ -15,15 +15,15 @@ namespace eng
 		void LoadProperties(const nlohmann::json& json) override;
 		void Render(CanvasComponent* canvas) override;
 
-		const std::string& GetText() const;
 		void SetText(const std::string& text);
+		const std::string& GetText() const;
 
-		const glm::vec4& GetColor() const;
 		void SetColor(const glm::vec4& color);
+		const glm::vec4& GetColor() const;
 
-		const std::shared_ptr<Font>& GetFont() const;
 		void SetFont(const std::shared_ptr<Font>& font);
 		void SetFont(const std::string& path, int size);
+		const std::shared_ptr<Font>& GetFont() const;
 
 		glm::vec2 GetPivotPos();
 

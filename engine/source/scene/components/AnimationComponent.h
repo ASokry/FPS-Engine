@@ -1,13 +1,11 @@
 #pragma once
 #include "scene/Component.h"
-
-#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-
-#include <string>
-#include <vector>
-#include <unordered_map>
+#include <glm/vec3.hpp>
 #include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace eng
 {
@@ -51,11 +49,15 @@ namespace eng
 
 	public:
 		void Update(float deltaTime) override;
-		void SetClip(AnimationClip* clip);
+
 		void RegisterClip(const std::string& name, const std::shared_ptr<AnimationClip>& clip);
 		void Play(const std::string& name, bool loop = true);
 
+		void SetClip(AnimationClip* clip);
+		void SetSpeed(float speed);
+
 		bool IsPlaying() const;
+		float GetDuration(const std::string& name) const;
 
 	private:
 		void BuildBindings();
@@ -65,6 +67,7 @@ namespace eng
 	private:
 		AnimationClip* m_clip = nullptr;
 		float m_time = 0.0f;
+		float m_speed = 1.0f;
 		bool m_looping = true;
 		bool m_isPlaying = false;
 

@@ -21,19 +21,6 @@ namespace eng
 		m_currentTextureUnit = 0;
 	}
 
-	GLint ShaderProgram::GetUniformLocation(const std::string& name)
-	{
-		auto it = m_uniformLocationCache.find(name);
-		if (it != m_uniformLocationCache.end())
-		{
-			return it->second;
-		}
-
-		GLint location = glGetUniformLocation(m_shaderProgramID, name.c_str());
-		m_uniformLocationCache[name] = location;
-		return location;
-	}
-
 	void ShaderProgram::SetUniform(const std::string& name, int value)
 	{
 		auto location = GetUniformLocation(name);
@@ -78,5 +65,18 @@ namespace eng
 		glBindTexture(GL_TEXTURE_2D, texture ? texture->GetID() : 0);
 		glUniform1i(location, m_currentTextureUnit);
 		++m_currentTextureUnit;
+	}
+
+	GLint ShaderProgram::GetUniformLocation(const std::string& name)
+	{
+		auto it = m_uniformLocationCache.find(name);
+		if (it != m_uniformLocationCache.end())
+		{
+			return it->second;
+		}
+
+		GLint location = glGetUniformLocation(m_shaderProgramID, name.c_str());
+		m_uniformLocationCache[name] = location;
+		return location;
 	}
 }

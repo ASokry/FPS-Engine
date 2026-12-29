@@ -1,6 +1,6 @@
 #include "physics/PhysicsManager.h"
-#include "physics/RigidBody.h"
 #include "physics/CollisionObject.h"
+#include "physics/RigidBody.h"
 
 #include <btBulletCollisionCommon.h>
 #include <btBulletDynamicsCommon.h>
@@ -124,11 +124,6 @@ namespace eng
 		}
 	}
 
-	btDiscreteDynamicsWorld* PhysicsManager::GetWorld()
-	{
-		return m_world.get();
-	}
-
 	GameObject* PhysicsManager::Raycast(const glm::vec3& from, const glm::vec3& to)
 	{
 		RaycastHit hit;
@@ -166,5 +161,10 @@ namespace eng
 		auto object = static_cast<CollisionObject*>(hit.m_collisionObject->getUserPointer());
 		outHit.object = object ? object->GetOwner() : nullptr;
 		return true;
+	}
+
+	btDiscreteDynamicsWorld* PhysicsManager::GetWorld()
+	{
+		return m_world.get();
 	}
 }

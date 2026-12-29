@@ -21,11 +21,6 @@ namespace eng
 		}
 	}
 
-	GLuint Texture::GetID() const
-	{
-		return m_textureID;
-	}
-
 	void Texture::Init(int width, int height, int numChannels, unsigned char* data)
 	{
 		glGenTextures(1, &m_textureID);
@@ -49,6 +44,11 @@ namespace eng
 
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); // when textures are minified
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); // when textures are magnified
+	}
+
+	GLuint Texture::GetID() const
+	{
+		return m_textureID;
 	}
 
 	int Texture::GetWidth() const
@@ -87,6 +87,12 @@ namespace eng
 		return result;
 	}
 
+	void TextureManager::Shutdown()
+	{
+		m_textures.clear();
+		m_whiteTexture.reset();
+	}
+
 	std::shared_ptr<Texture> TextureManager::GetOrLoadTexture(const std::string& path)
 	{
 		auto it = m_textures.find(path);
@@ -98,12 +104,6 @@ namespace eng
 		auto texture = Texture::Load(path);
 		m_textures[path] = texture;
 		return texture;
-	}
-
-	void TextureManager::Shutdown()
-	{
-		m_textures.clear();
-		m_whiteTexture.reset();
 	}
 
 	const std::shared_ptr<Texture>& TextureManager::GetWhiteTexture()

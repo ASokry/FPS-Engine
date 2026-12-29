@@ -1,8 +1,8 @@
 #include "scene/components/SpriteComponent.h"
+#include "Engine.h"
 #include "graphics/Texture.h"
 #include "render/RenderQueue.h"
 #include "scene/GameObject.h"
-#include "Engine.h"
 #include <string>
 
 namespace eng

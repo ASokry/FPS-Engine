@@ -28,17 +28,6 @@ namespace eng
 		
 	}
 
-	std::vector<InteractionComponent*>& InteractionComponent::GetAll()
-	{
-		static std::vector<InteractionComponent*> all;
-		return all;
-	}
-
-	const std::string& InteractionComponent::GetText() const
-	{
-		return m_text;
-	}
-
 	void InteractionComponent::Interact(GameObject* user)
 	{
 		if (onInteract && m_active)
@@ -55,5 +44,16 @@ namespace eng
 	bool InteractionComponent::IsActive() const
 	{
 		return m_active;
+	}
+
+	const std::string& InteractionComponent::GetText() const
+	{
+		return m_text;
+	}
+
+	std::vector<InteractionComponent*>& InteractionComponent::GetAll()
+	{
+		static std::vector<InteractionComponent*> all;
+		return all;
 	}
 }
