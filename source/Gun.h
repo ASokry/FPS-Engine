@@ -1,6 +1,13 @@
 #pragma once
 #include <eng.h>
 
+enum class FireMode
+{
+	FullAuto, // keeps firing while the trigger is held
+	SemiAuto, // one shot per click
+	Burst     // a few shots per click
+};
+
 struct GunStats
 {
 	// Damage and range
@@ -13,6 +20,9 @@ struct GunStats
 
 	// Rate of fire
 	float fireRate = 600.0f;    // rounds per minute
+	FireMode fireMode = FireMode::FullAuto;
+	int burstCount = 3;         // shots per burst
+	float burstDelay = 0.2f;    // extra seconds between bursts
 
 	// Accuracy, in degrees away from the center of the screen
 	float hipSpread = 4.0f;
@@ -46,6 +56,7 @@ public:
 	void LoadProperties(const nlohmann::json& json) override;
 	void Update(float deltaTime) override;
 
+	void SetTrigger(bool pressed, bool held);
 	bool Shoot(const glm::vec3& eye, const glm::quat& rotation, float aimAmount);
 	void Reload();
 	void SetHeld(bool held);
@@ -64,6 +75,7 @@ private:
 	void PlayAnimation(const std::string& name, float time);
 	void FinishReload();
 
+	bool WantsToShoot() const;
 	void HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction, float damage);
 	float GetDamageAt(float distance) const;
 
@@ -73,6 +85,10 @@ private:
 
 	int m_ammo = 0;
 	int m_reserveAmmo = 0;
+
+	bool m_triggerHeld = false;
+	float m_triggerBuffer = 0.0f; // remembers a click for a moment
+	int m_burstShotsLeft = 0;
 
 	float m_fireCooldown = 0.0f;
 	float m_reloadTimer = 0.0f;

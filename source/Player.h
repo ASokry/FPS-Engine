@@ -21,7 +21,7 @@ private:
 	void UpdateMoveSpeed();
 	void UpdateAmmoText();
 
-	void FireGun();
+	void FireGun(eng::InputManager& input);
 	void ThrowGrenade();
 	void Jump();
 	void PlayWalkAudio(eng::InputManager& input);

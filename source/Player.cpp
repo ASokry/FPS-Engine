@@ -30,10 +30,7 @@ void Player::Update(float deltaTime)
 
     eng::GameObject::Update(deltaTime);
 
-    if (input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
-    {
-        FireGun();
-    }
+    FireGun(input);
 
     if (m_gun && input.IsKeyPressed(GLFW_KEY_R))
     {
@@ -189,9 +186,18 @@ void Player::UpdateAmmoText()
     }
 }
 
-void Player::FireGun()
+void Player::FireGun(eng::InputManager& input)
 {
-    if (m_gun && m_gun->Shoot(GetWorldPosition(), m_rotation, m_aimAmount))
+    if (!m_gun)
+    {
+        return;
+    }
+
+    bool pressed = input.WasMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
+    bool held = input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
+    m_gun->SetTrigger(pressed, held);
+
+    if (m_gun->Shoot(GetWorldPosition(), m_rotation, m_aimAmount))
     {
         m_recoilTarget += m_gun->GetRecoil();
     }

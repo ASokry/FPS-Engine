@@ -23,6 +23,23 @@ namespace
         glm::vec3 direction(std::cos(angle) * radius, std::sin(angle) * radius, -1.0f);
         return rotation * glm::normalize(direction);
     }
+
+    FireMode ParseFireMode(const std::string& name)
+    {
+        if (name == "semi")
+        {
+            return FireMode::SemiAuto;
+        }
+        if (name == "burst")
+        {
+            return FireMode::Burst;
+        }
+        if (name != "auto")
+        {
+            std::cerr << "Unknown fire mode: " << name << std::endl;
+        }
+        return FireMode::FullAuto;
+    }
 }
 
 void Gun::Init()
@@ -55,6 +72,9 @@ void Gun::LoadProperties(const nlohmann::json& json)
     m_stats.range = json.value("range", m_stats.range);
     m_stats.force = json.value("force", m_stats.force);
     m_stats.fireRate = json.value("fireRate", m_stats.fireRate);
+    m_stats.fireMode = ParseFireMode(json.value("fireMode", "auto"));
+    m_stats.burstCount = json.value("burstCount", m_stats.burstCount);
+    m_stats.burstDelay = json.value("burstDelay", m_stats.burstDelay);
     m_stats.hipSpread = json.value("hipSpread", m_stats.hipSpread);
     m_stats.aimSpread = json.value("aimSpread", m_stats.aimSpread);
     m_stats.recoilUp = json.value("recoilUp", m_stats.recoilUp);
@@ -106,6 +126,8 @@ void Gun::Update(float deltaTime)
     // so the fire rate is the same at any frame rate
     m_fireCooldown = std::max(m_fireCooldown - deltaTime, -deltaTime);
 
+    m_triggerBuffer = std::max(m_triggerBuffer - deltaTime, 0.0f);
+
     if (m_isReloading)
     {
         m_reloadTimer -= deltaTime;
@@ -117,15 +139,26 @@ void Gun::Update(float deltaTime)
     eng::GameObject::Update(deltaTime);
 }
 
+// Call every frame, before Shoot()
+void Gun::SetTrigger(bool pressed, bool held)
+{
+    m_triggerHeld = held;
+    if (pressed)
+    {
+        m_triggerBuffer = 0.1f;
+    }
+}
+
 bool Gun::Shoot(const glm::vec3& eye, const glm::quat& rotation, float aimAmount)
 {
-    if (m_isReloading || m_fireCooldown > 0.0f)
+    if (!WantsToShoot() || m_isReloading || m_fireCooldown > 0.0f)
     {
         return false;
     }
 
     if (m_ammo <= 0)
     {
+        m_burstShotsLeft = 0;
         Reload();
         return false;
     }
@@ -133,6 +166,21 @@ bool Gun::Shoot(const glm::vec3& eye, const glm::quat& rotation, float aimAmount
     float shotTime = 60.0f / m_stats.fireRate;
     m_fireCooldown += shotTime;
     m_ammo--;
+    m_triggerBuffer = 0.0f;
+
+    if (m_stats.fireMode == FireMode::Burst)
+    {
+        // The first shot starts a new burst
+        if (m_burstShotsLeft <= 0)
+        {
+            m_burstShotsLeft = m_stats.burstCount;
+        }
+        m_burstShotsLeft--;
+        if (m_burstShotsLeft <= 0)
+        {
+            m_fireCooldown += m_stats.burstDelay;
+        }
+    }
 
     PlayAnimation("shoot", shotTime);
 
@@ -174,6 +222,7 @@ void Gun::Reload()
     }
 
     m_isReloading = true;
+    m_burstShotsLeft = 0;
     m_reloadTimer = m_stats.reloadTime;
     PlayAnimation("reload", m_stats.reloadTime);
 }
@@ -262,6 +311,19 @@ void Gun::FinishReload()
     int needed = std::min(m_stats.magazineSize - m_ammo, m_reserveAmmo);
     m_ammo += needed;
     m_reserveAmmo -= needed;
+}
+
+bool Gun::WantsToShoot() const
+{
+    switch (m_stats.fireMode)
+    {
+    case FireMode::SemiAuto:
+        return m_triggerBuffer > 0.0f;
+    case FireMode::Burst:
+        return m_triggerBuffer > 0.0f || m_burstShotsLeft > 0;
+    default:
+        return m_triggerBuffer > 0.0f || m_triggerHeld;
+    }
 }
 
 void Gun::HitTarget(const eng::RaycastHit& hit, const glm::vec3& direction, float damage)
