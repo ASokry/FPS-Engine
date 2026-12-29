@@ -13,6 +13,9 @@ namespace eng
 		glm::mat4 GetViewMatrix() const;
 		glm::mat4 GetProjectionMatrix(float aspect) const;
 
+		void SetFov(float fov);
+		float GetFov() const;
+
 	private:
 		float m_fov = 60.0f;
 		float m_nearPlane = 0.1f;

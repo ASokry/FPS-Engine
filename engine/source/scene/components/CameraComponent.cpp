@@ -31,4 +31,14 @@ namespace eng
 	{
 		return glm::perspective(glm::radians(m_fov), aspect, m_nearPlane, m_farPlane);
 	}
+
+	void CameraComponent::SetFov(float fov)
+	{ 
+		m_fov = fov;
+	}
+
+	float CameraComponent::GetFov() const
+	{ 
+		return m_fov;
+	}
 }

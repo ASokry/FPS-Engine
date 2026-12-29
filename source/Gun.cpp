@@ -45,6 +45,16 @@ void Gun::LoadProperties(const nlohmann::json& json)
     {
         m_bulletMaterial = eng::Material::Load(json["bulletMaterial"]);
     }
+
+    m_aimFov = json.value("aimFov", m_aimFov);
+
+    if (json.contains("aimPosition"))
+    {
+        const auto& aimObj = json["aimPosition"];
+        m_aimPosition.x = aimObj.value("x", m_aimPosition.x);
+        m_aimPosition.y = aimObj.value("y", m_aimPosition.y);
+        m_aimPosition.z = aimObj.value("z", m_aimPosition.z);
+    }
 }
 
 void Gun::Update(float deltaTime)
@@ -104,6 +114,16 @@ void Gun::Shoot(const glm::vec3& eye, const glm::vec3& direction)
 const std::string& Gun::GetPrefabPath() const
 {
     return m_prefabPath;
+}
+
+const glm::vec3& Gun::GetAimPosition() const
+{
+    return m_aimPosition;
+}
+
+float Gun::GetAimFov() const
+{
+    return m_aimFov;
 }
 
 // The model isn't attached yet when Init() runs, so this waits for the first Update()

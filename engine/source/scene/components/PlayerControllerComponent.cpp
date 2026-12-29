@@ -26,12 +26,12 @@ namespace eng
 			float deltaY = currentPos.y - oldPos.y;
 
 			// rot around Y axis
-			float yDeltaAngle = -deltaX * m_sensitivity;
+			float yDeltaAngle = -deltaX * m_sensitivity * m_sensitivityScale;
 			m_yRot += yDeltaAngle;
 			glm::quat yRot = glm::angleAxis(glm::radians(m_yRot), glm::vec3(0.0f, 1.0f, 0.0f));
 
 			// rot around X axis
-			float xDeltaAngle = -deltaY * m_sensitivity;
+			float xDeltaAngle = -deltaY * m_sensitivity * m_sensitivityScale;
 			m_xRot += xDeltaAngle;
 			m_xRot = std::clamp(m_xRot, -89.0f, 89.0f);
 			glm::quat xRot = glm::angleAxis(glm::radians(m_xRot), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -75,7 +75,7 @@ namespace eng
 		{
 			move = glm::normalize(move);
 		}
-		m_kinematicController->Walk(move * m_moveSpeed * PhysicsManager::FixedTimeStep);
+		m_kinematicController->Walk(move * m_moveSpeed * m_speedScale * PhysicsManager::FixedTimeStep);
 
 		m_owner->SetPosition(m_kinematicController->GetPosition());
 	}
@@ -87,5 +87,15 @@ namespace eng
 			return m_kinematicController->OnGround();
 		}
 		return false;
+	}
+
+	void PlayerControllerComponent::SetSensitivityScale(float scale)
+	{
+		m_sensitivityScale = scale;
+	}
+
+	void PlayerControllerComponent::SetSpeedScale(float scale)
+	{ 
+		m_speedScale = scale;
 	}
 }

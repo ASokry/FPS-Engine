@@ -12,6 +12,8 @@ public:
 	void SetHeld(bool held);
 	void Shoot(const glm::vec3& eye, const glm::vec3& direction);
 	const std::string& GetPrefabPath() const;
+	const glm::vec3& GetAimPosition() const;
+	float GetAimFov() const;
 
 private:
 	void FindModelParts();
@@ -23,6 +25,8 @@ private:
 	float m_range = 100.0f;
 	float m_force = 50.0f;
 	bool m_partsFound = false;
+	glm::vec3 m_aimPosition = glm::vec3(0.0f, -0.25f, -1.0f);
+	float m_aimFov = 45.0f;
 
 	eng::AnimationComponent* m_animationComponent = nullptr;
 	eng::AudioComponent* m_audioComponent = nullptr;

@@ -2,6 +2,7 @@
 #include "Gun.h"
 #include "Grenade.h"
 #include <iostream>
+#include <algorithm>
 #include <GLFW/glfw3.h>
 
 void Player::Init()
@@ -10,38 +11,34 @@ void Player::Init()
     m_playerControllerComponent = GetComponent<eng::PlayerControllerComponent>();
 
     m_grenades.emplace("FragGrenade", 0);
+
+    m_cameraComponent = GetComponent<eng::CameraComponent>();
+    if (m_cameraComponent)
+    {
+        m_normalFov = m_cameraComponent->GetFov();
+    }
+
     PickUpGun("scenes/prefabs/guns/sten_gun.prefab");
 }
 
 void Player::Update(float deltaTime) 
 {
+    auto& input = eng::Engine::GetInstance().GetInputManager();
+    UpdateAim(input, deltaTime);
+
     eng::GameObject::Update(deltaTime);
 
-    auto& input = eng::Engine::GetInstance().GetInputManager();
     if (input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
     {
         FireGun();
     }
 
-    if (input.WasMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
+    bool grenadePressed = input.IsKeyPressed(GLFW_KEY_Q);
+    if (grenadePressed && !m_grenadeHeld)
     {
-        // play hold grenade animation
-        std::cerr << "Play animation" << std::endl;
+        ThrowGrenade();
     }
-
-    if (input.WasMouseButtonReleased(GLFW_MOUSE_BUTTON_RIGHT))
-    {
-        if (m_grenades["FragGrenade"] > 0)
-        {
-            glm::vec3 pos = GetWorldPosition() + m_rotation * glm::vec3(0.3f, -0.2f, -1.0f);
-            auto front = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
-            if (auto grenade = m_scene->SpawnPrefab<Grenade>("scenes/prefabs/grenades/frag_grenade.prefab", pos, m_rotation, m_parent))
-            {
-                grenade->LaunchGrenade(front);
-                m_grenades["FragGrenade"]--;
-            }
-        }
-    }
+    m_grenadeHeld = grenadePressed;
 
     if (input.IsKeyPressed(GLFW_KEY_G))
     {
@@ -102,6 +99,54 @@ void Player::DropGun()
 void Player::AddGrenade(std::string name)
 {
     m_grenades[name]++;
+}
+
+void Player::ThrowGrenade()
+{
+    if (m_grenades["FragGrenade"] <= 0)
+    {
+        return;
+    }
+
+    glm::vec3 pos = GetWorldPosition() + m_rotation * glm::vec3(0.3f, -0.2f, -1.0f);
+    auto front = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
+    if (auto grenade = m_scene->SpawnPrefab<Grenade>("scenes/prefabs/grenades/frag_grenade.prefab", pos, m_rotation, m_parent))
+    {
+        grenade->LaunchGrenade(front);
+        m_grenades["FragGrenade"]--;
+    }
+}
+
+void Player::UpdateAim(eng::InputManager& input, float deltaTime)
+{
+    bool aiming = m_gun && input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT);
+    if (!aiming && m_aimAmount <= 0.0f)
+    {
+        return;
+    }
+
+    float step = deltaTime / m_aimTime;
+    m_aimAmount = std::clamp(m_aimAmount + (aiming ? step : -step), 0.0f, 1.0f);
+
+    // Start and stop gently
+    float blend = m_aimAmount * m_aimAmount * (3.0f - 2.0f * m_aimAmount);
+
+    if (m_gun)
+    {
+        m_aimFov = m_gun->GetAimFov();
+        m_gun->SetPosition(glm::mix(m_gunHoldPosition, m_gun->GetAimPosition(), blend));
+    }
+
+    float fov = glm::mix(m_normalFov, m_aimFov, blend);
+    if (m_cameraComponent)
+    {
+        m_cameraComponent->SetFov(fov);
+    }
+    if (m_playerControllerComponent)
+    {
+        m_playerControllerComponent->SetSensitivityScale(fov / m_normalFov);
+        m_playerControllerComponent->SetSpeedScale(glm::mix(1.0f, m_aimMoveScale, blend));
+    }
 }
 
 void Player::FireGun()
