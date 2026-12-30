@@ -17,6 +17,7 @@ namespace eng
 		Mesh* mesh = nullptr;
 		Material* material = nullptr;
 		glm::mat4 modelMatrix; // stores world transform for each object
+		const std::vector<glm::mat4>* jointMatrices = nullptr; // only for meshes with a skeleton
 	};
 
 	struct RenderCommand2D

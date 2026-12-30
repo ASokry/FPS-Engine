@@ -43,6 +43,13 @@ namespace eng
 		std::vector<size_t> trackIndices;
 	};
 
+	struct RestPose
+	{
+		glm::vec3 position = glm::vec3(0.0f);
+		glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+		glm::vec3 scale = glm::vec3(1.0f);
+	};
+
 	class AnimationComponent : public Component
 	{
 		COMPONENT(AnimationComponent)
@@ -51,6 +58,7 @@ namespace eng
 		void Update(float deltaTime) override;
 
 		void RegisterClip(const std::string& name, const std::shared_ptr<AnimationClip>& clip);
+		void PlayOnStart(const std::string& name);
 		void Play(const std::string& name, bool loop = true);
 
 		void SetClip(AnimationClip* clip);
@@ -63,6 +71,7 @@ namespace eng
 		void BuildBindings();
 		glm::vec3 Interpolate(const std::vector<KeyFrameVec3>& keys, float time);
 		glm::quat Interpolate(const std::vector<KeyFrameQuat>& keys, float time);
+		void ResetPose();
 
 	private:
 		AnimationClip* m_clip = nullptr;
@@ -73,5 +82,7 @@ namespace eng
 
 		std::unordered_map<std::string, std::shared_ptr<AnimationClip>> m_clips;
 		std::unordered_map<GameObject*, std::unique_ptr<ObjectBinding>> m_bindings;
+		std::unordered_map<GameObject*, RestPose> m_restPoses; // how parts were before any animation
+		std::string m_startClip;
 	};
 }

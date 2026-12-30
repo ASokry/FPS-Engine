@@ -46,6 +46,50 @@
           "children": []
         },
         {
+          "name": "Enemy",
+          "position": {
+            "x": 2,
+            "y": 1.73,
+            "z": -12
+          },
+          "components": [
+            {
+              "type": "PhysicsComponent",
+              "collider": {
+                "type": "capsule",
+                "r": 0.45,
+                "h": 1.56
+              },
+              "body": {
+                "type": "static",
+                "friction": 0.8
+              }
+            },
+            {
+              "type": "HealthComponent",
+              "maxHealth": 100
+            }
+          ],
+          "children": [
+            {
+              "name": "Soldier",
+              "type": "gltf",
+              "path": "models/low_poly_swat/swat.glb",
+              "animation": "Idle_Gun",
+              "position": {
+                "x": 0,
+                "y": -1.23,
+                "z": 0
+              },
+              "scale": {
+                "x": 1.35,
+                "y": 1.35,
+                "z": 1.35
+              }
+            }
+          ]
+        },
+        {
           "name": "FragGrenade_1",
           "type": "Grenade",
           "grenadeName": "FragGrenade",

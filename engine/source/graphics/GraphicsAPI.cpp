@@ -82,6 +82,8 @@ namespace eng
             layout (location = 1) in vec3 color;
             layout (location = 2) in vec2 uv;
             layout (location = 3) in vec3 normal;
+            layout (location = 4) in vec4 joints;
+            layout (location = 5) in vec4 weights;
 
             out vec2 vUV;
             out vec3 vNormal;
@@ -90,13 +92,25 @@ namespace eng
             uniform mat4 uModel;
             uniform mat4 uView;
             uniform mat4 uProjection;
+            uniform int uUseSkeleton;
+            uniform mat4 uJoints[100];
 
             void main()
             {
+                mat4 model = uModel;
+                if (uUseSkeleton == 1)
+                {
+                    // Each vertex follows up to 4 joints
+                    model = weights.x * uJoints[int(joints.x)]
+                          + weights.y * uJoints[int(joints.y)]
+                          + weights.z * uJoints[int(joints.z)]
+                          + weights.w * uJoints[int(joints.w)];
+                }
+
                 vUV = uv;
-                vNormal = normalize(transpose(inverse(mat3(uModel))) * normal);
-                vFragPos = vec3(uModel * vec4(position, 1.0));
-                gl_Position = uProjection * uView * uModel * vec4(position, 1.0);
+                vNormal = normalize(transpose(inverse(mat3(model))) * normal);
+                vFragPos = vec3(model * vec4(position, 1.0));
+                gl_Position = uProjection * uView * model * vec4(position, 1.0);
             }
             )";
 
@@ -119,6 +133,7 @@ namespace eng
             in vec3 vFragPos;
 
             uniform sampler2D baseColorTexture;
+            uniform vec3 color;
         
             void main()
             {
@@ -143,7 +158,7 @@ namespace eng
                 vec4 texColor = texture(baseColorTexture, vUV);
                 vec3 result = diffuse + specular + ambient;
 
-                FragColor = texColor * vec4(result, 1.0);
+                FragColor = texColor * vec4(result * color, 1.0);
             }
             )";
 

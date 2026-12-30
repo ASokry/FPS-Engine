@@ -32,6 +32,7 @@
 #include "scene/components/MeshComponent.h"
 #include "scene/components/PhysicsComponent.h"
 #include "scene/components/PlayerControllerComponent.h"
+#include "scene/components/SkeletonComponent.h"
 #include "scene/components/SpriteComponent.h"
 #include "scene/components/ui/ButtonComponent.h"
 #include "scene/components/ui/CanvasComponent.h"

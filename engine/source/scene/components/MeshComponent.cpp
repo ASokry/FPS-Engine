@@ -4,6 +4,7 @@
 #include "render/Mesh.h"
 #include "render/RenderQueue.h"
 #include "scene/GameObject.h"
+#include "scene/components/SkeletonComponent.h"
 
 namespace eng
 {
@@ -110,6 +111,11 @@ namespace eng
 		command.mesh = m_mesh.get();
 		command.modelMatrix = GetOwner()->GetWorldTransform(); // every frame will use latest transform data
 
+		if (m_skeleton)
+		{
+			command.jointMatrices = &m_skeleton->GetJointMatrices(m_skinIndex);
+		}
+
 		auto& renderQueue = Engine::GetInstance().GetRenderQueue();
 		renderQueue.Submit(command);
 	}
@@ -122,5 +128,11 @@ namespace eng
 	void MeshComponent::SetMesh(const std::shared_ptr<Mesh>& mesh)
 	{
 		m_mesh = mesh;
+	}
+
+	void MeshComponent::SetSkeleton(SkeletonComponent* skeleton, size_t skinIndex)
+	{
+		m_skeleton = skeleton;
+		m_skinIndex = skinIndex;
 	}
 }

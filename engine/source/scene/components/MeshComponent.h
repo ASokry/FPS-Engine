@@ -6,6 +6,7 @@ namespace eng
 {
 	class Material;
 	class Mesh;
+	class SkeletonComponent;
 
 	class MeshComponent : public Component
 	{
@@ -20,8 +21,12 @@ namespace eng
 		void SetMaterial(const std::shared_ptr<Material>& material);
 		void SetMesh(const std::shared_ptr<Mesh>& mesh);
 
+		void SetSkeleton(SkeletonComponent* skeleton, size_t skinIndex);
+
 	private:
 		std::shared_ptr<Material> m_material;
 		std::shared_ptr<Mesh> m_mesh;
+		SkeletonComponent* m_skeleton = nullptr;
+		size_t m_skinIndex = 0;
 	};
 }

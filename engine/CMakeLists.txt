@@ -58,6 +58,8 @@ set(PROJECT_SOURCE_FILES
   source/scene/components/InteractionComponent.cpp
   source/scene/components/HealthComponent.h
   source/scene/components/HealthComponent.cpp
+  source/scene/components/SkeletonComponent.h
+  source/scene/components/SkeletonComponent.cpp
   source/scene/components/ui/UIElementComponent.h
   source/scene/components/ui/UIElementComponent.cpp
   source/scene/components/ui/CanvasComponent.h

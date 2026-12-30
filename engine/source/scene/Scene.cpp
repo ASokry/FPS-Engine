@@ -10,6 +10,7 @@
 #include "scene/components/MeshComponent.h"
 #include "scene/components/PhysicsComponent.h"
 #include "scene/components/PlayerControllerComponent.h"
+#include "scene/components/SkeletonComponent.h"
 #include "scene/components/SpriteComponent.h"
 #include "scene/components/ui/ButtonComponent.h"
 #include "scene/components/ui/CanvasComponent.h"
@@ -38,6 +39,7 @@ namespace eng
 		RectTransformComponent::Register();
 		InteractionComponent::Register();
 		HealthComponent::Register();
+		SkeletonComponent::Register();
 	}
 
 	void Scene::Update(float deltaTime)
@@ -376,6 +378,12 @@ namespace eng
 						gameObject->SetParent(parent);
 					}
 					gameObject->SetName(name);
+
+					auto animation = gameObject->GetComponent<AnimationComponent>();
+					if (animation && jsonObject.contains("animation"))
+					{
+						animation->PlayOnStart(jsonObject.value("animation", ""));
+					}
 				}
 			}
 			else

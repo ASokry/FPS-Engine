@@ -57,6 +57,16 @@ namespace eng
 		glUniform4fv(location, 1, glm::value_ptr(value));
 	}
 
+	void ShaderProgram::SetUniform(const std::string& name, const std::vector<glm::mat4>& mats)
+	{
+		if (mats.empty())
+		{
+			return;
+		}
+		auto location = GetUniformLocation(name);
+		glUniformMatrix4fv(location, static_cast<GLsizei>(mats.size()), GL_FALSE, glm::value_ptr(mats[0]));
+	}
+
 	void ShaderProgram::SetTexture(const std::string& name, Texture* texture)
 	{
 		auto location = GetUniformLocation(name);

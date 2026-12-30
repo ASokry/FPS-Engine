@@ -3,6 +3,7 @@
 #include <glm/mat4x4.hpp>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace eng
 {
@@ -25,6 +26,7 @@ namespace eng
 		void SetUniform(const std::string& name, const glm::mat4& mat);
 		void SetUniform(const std::string& name, const glm::vec3& value);
 		void SetUniform(const std::string& name, const glm::vec4& value);
+		void SetUniform(const std::string& name, const std::vector<glm::mat4>& mats);
 		void SetTexture(const std::string& name, Texture* texture);
 
 		GLint GetUniformLocation(const std::string& name);

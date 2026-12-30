@@ -6,6 +6,7 @@
 #include "render/Mesh.h"
 #include "scene/components/AnimationComponent.h"
 #include "scene/components/MeshComponent.h"
+#include "scene/components/SkeletonComponent.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -305,9 +306,17 @@ namespace eng
 		return GetLocalTransform2D();
 	}
 
-	void ParseGLTFNode(cgltf_node* node, GameObject* parent, const std::filesystem::path& folder)
+	// Collected while reading a model, to connect meshes to their skeletons at the end
+	struct GLTFSkinInfo
+	{
+		std::unordered_map<cgltf_node*, GameObject*> objects;
+		std::vector<std::pair<MeshComponent*, cgltf_skin*>> meshes;
+	};
+
+	void ParseGLTFNode(cgltf_node* node, GameObject* parent, const std::filesystem::path& folder, GLTFSkinInfo& skinInfo)
 	{
 		auto object = parent->GetScene()->CreateObject(node->name, parent);
+		skinInfo.objects[node] = object;
 
 		if (node->has_matrix)
 		{
@@ -365,7 +374,7 @@ namespace eng
 					};
 
 				VertexLayout vertexLayout;
-				cgltf_accessor* accessors[4] = { nullptr, nullptr, nullptr };
+				cgltf_accessor* accessors[6] = {};
 
 				for (cgltf_size ai = 0; ai < primitive.attributes_count; ++ai)
 				{
@@ -415,6 +424,28 @@ namespace eng
 						accessors[VertexElement::NormalIndex] = acc;
 						element.index = VertexElement::NormalIndex;
 						element.size = 3;
+					}
+					break;
+					case cgltf_attribute_type_joints:
+					{
+						if (attr.index != 0)
+						{
+							continue;
+						}
+						accessors[VertexElement::JointsIndex] = acc;
+						element.index = VertexElement::JointsIndex;
+						element.size = 4;
+					}
+					break;
+					case cgltf_attribute_type_weights:
+					{
+						if (attr.index != 0)
+						{
+							continue;
+						}
+						accessors[VertexElement::WeightsIndex] = acc;
+						element.index = VertexElement::WeightsIndex;
+						element.size = 4;
 					}
 					break;
 					default:
@@ -473,12 +504,14 @@ namespace eng
 				mat->SetShaderProgram(Engine::GetInstance().GetGraphicsAPI().GetDefaultShaderProgram());
 
 				mat->SetParam("baseColorTexture", Engine::GetInstance().GetTextureManager().GetWhiteTexture());
+				glm::vec3 color(1.0f);
 				if (primitive.material)
 				{
 					auto gltfMat = primitive.material;
 					if (gltfMat->has_pbr_metallic_roughness)
 					{
 						auto pbr = gltfMat->pbr_metallic_roughness;
+						color = glm::make_vec3(pbr.base_color_factor);
 						auto texture = pbr.base_color_texture.texture;
 						if (texture && texture->image)
 						{
@@ -493,6 +526,7 @@ namespace eng
 					else if (gltfMat->has_pbr_specular_glossiness)
 					{
 						auto pbr = gltfMat->pbr_specular_glossiness;
+						color = glm::make_vec3(pbr.diffuse_factor);
 						auto texture = pbr.diffuse_texture.texture;
 						if (texture && texture->image)
 						{
@@ -505,14 +539,45 @@ namespace eng
 						}
 					}
 				}
-				object->AddComponent(new MeshComponent(mat, mesh));
+				// glTF stores plain colors darker than they should look on screen, so brighten them back up
+				mat->SetParam("color", glm::pow(color, glm::vec3(1.0f / 2.2f)));
+
+				auto meshComponent = new MeshComponent(mat, mesh);
+				object->AddComponent(meshComponent);
+				if (node->skin && accessors[VertexElement::JointsIndex] && accessors[VertexElement::WeightsIndex])
+				{
+					skinInfo.meshes.push_back({ meshComponent, node->skin });
+				}
 			}
 		}
 
 		for (cgltf_size ci = 0; ci < node->children_count; ++ci)
 		{
-			ParseGLTFNode(node->children[ci], object, folder);
+			ParseGLTFNode(node->children[ci], object, folder, skinInfo);
 		}
+	}
+
+	void ConnectSkin(MeshComponent* mesh, cgltf_skin* skin, SkeletonComponent* skeleton, GLTFSkinInfo& skinInfo)
+	{
+		if (skin->joints_count > SkeletonComponent::MaxJoints)
+		{
+			std::cerr << "Too many joints in skeleton: " << skin->joints_count << std::endl;
+			return;
+		}
+
+		std::vector<GameObject*> joints;
+		std::vector<glm::mat4> inverseBindMatrices;
+		for (cgltf_size i = 0; i < skin->joints_count; ++i)
+		{
+			glm::mat4 matrix(1.0f);
+			if (skin->inverse_bind_matrices)
+			{
+				cgltf_accessor_read_float(skin->inverse_bind_matrices, i, glm::value_ptr(matrix), 16);
+			}
+			joints.push_back(skinInfo.objects[skin->joints[i]]);
+			inverseBindMatrices.push_back(matrix);
+		}
+		mesh->SetSkeleton(skeleton, skeleton->AddSkin(joints, inverseBindMatrices));
 	}
 
 	auto ReadScalar = [](cgltf_accessor* acc, cgltf_size index)
@@ -599,11 +664,12 @@ namespace eng
 
 		auto resultObject = gameScene->CreateObject("Result");
 		auto scene = &data->scenes[0];
+		GLTFSkinInfo skinInfo;
 
 		for (cgltf_size i = 0; i < scene->nodes_count; ++i)
 		{
 			auto node = scene->nodes[i];
-			ParseGLTFNode(node, resultObject, relativeFolderPath);
+			ParseGLTFNode(node, resultObject, relativeFolderPath, skinInfo);
 		}
 
 		std::vector<std::shared_ptr<AnimationClip>> clips;
@@ -612,7 +678,9 @@ namespace eng
 			auto& anim = data->animations[ai];
 
 			auto clip = std::make_shared<AnimationClip>(); 
-			clip->name = anim.name ? anim.name : "noname"; 
+			clip->name = anim.name ? anim.name : "noname";
+			// "CharacterArmature|Idle" -> "Idle"
+			clip->name = clip->name.substr(clip->name.rfind('|') + 1);
 			clip->duration = 0.0f;
 
 			std::unordered_map<cgltf_node*, size_t> trackIndexOf;
@@ -703,6 +771,17 @@ namespace eng
 			for (auto& clip : clips)
 			{
 				animComp->RegisterClip(clip->name, clip);
+			}
+		}
+
+		// Added after the animation, so it always uses this frame's pose
+		if (!skinInfo.meshes.empty())
+		{
+			auto skeleton = new SkeletonComponent();
+			resultObject->AddComponent(skeleton);
+			for (auto& entry : skinInfo.meshes)
+			{
+				ConnectSkin(entry.first, entry.second, skeleton, skinInfo);
 			}
 		}
 		cgltf_free(data);

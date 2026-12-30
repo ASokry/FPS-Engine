@@ -45,6 +45,12 @@ namespace eng
 			shaderProgram->SetUniform("uProjection", cameraData.projectionMatrix);
 			shaderProgram->SetUniform("uCameraPos", cameraData.position);
 
+			shaderProgram->SetUniform("uUseSkeleton", command.jointMatrices ? 1 : 0);
+			if (command.jointMatrices)
+			{
+				shaderProgram->SetUniform("uJoints", *command.jointMatrices);
+			}
+
 			if (!lights.empty())
 			{
 				auto& light = lights[0];

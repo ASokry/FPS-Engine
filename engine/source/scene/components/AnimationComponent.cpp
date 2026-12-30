@@ -5,6 +5,12 @@ namespace eng
 {
 	void AnimationComponent::Update(float deltaTime)
 	{
+		if (!m_startClip.empty())
+		{
+			Play(m_startClip);
+			m_startClip.clear();
+		}
+
 		if (!m_clip)
 		{
 			return;
@@ -61,6 +67,12 @@ namespace eng
 		m_clips[name] = clip;
 	}
 
+	// Waits for the first Update(), because the model's parts aren't always attached before that
+	void AnimationComponent::PlayOnStart(const std::string& name)
+	{
+		m_startClip = name;
+	}
+
 	void AnimationComponent::Play(const std::string& name, bool loop)
 	{
 		if (m_clip && m_clip->name == name)
@@ -84,6 +96,7 @@ namespace eng
 
 	void AnimationComponent::SetClip(AnimationClip* clip)
 	{
+		ResetPose();
 		m_clip = clip;
 		BuildBindings();
 	}
@@ -118,6 +131,11 @@ namespace eng
 			auto targetObject = m_owner->FindChildByName(track.targetName);
 			if (targetObject)
 			{
+				m_restPoses.emplace(targetObject, RestPose{ 
+					targetObject->GetPosition(), 
+					targetObject->GetRotation(), 
+					targetObject->GetScale() });
+
 				auto it = m_bindings.find(targetObject);
 				if (it != m_bindings.end())
 				{
@@ -226,5 +244,16 @@ namespace eng
 		}
 
 		return keys.back().value;
+	}
+
+	// Clips only move some parts, so put the rest back or they would keep the last clip's pose
+	void AnimationComponent::ResetPose()
+	{
+		for (auto& entry : m_restPoses)
+		{
+			entry.first->SetPosition(entry.second.position);
+			entry.first->SetRotation(entry.second.rotation);
+			entry.first->SetScale(entry.second.scale);
+		}
 	}
 }
