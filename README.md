@@ -1,6 +1,6 @@
 # FPS-Engine
 
-## Building (Windows)
+## Instructions (Windows)
 1. Install [CMake](https://cmake.org/download/) and add it to PATH.
 2. Install Visual Studio with the "Desktop development with C++" workload.
 3. Run `build.bat`. The first build takes a few minutes.
