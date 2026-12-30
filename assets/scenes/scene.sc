@@ -90,6 +90,86 @@
           ]
         },
         {
+          "name": "ShootingTarget",
+          "position": {
+            "x": 5,
+            "y": 0.5,
+            "z": -14
+          },
+          "children": [
+            {
+              "name": "Model",
+              "type": "gltf",
+              "path": "models/shooting_range_target/scene.gltf",
+              "scale": {
+                "x": 0.4,
+                "y": 0.4,
+                "z": 0.4
+              }
+            },
+            {
+              "name": "TargetHead",
+              "position": {
+                "x": -0.01,
+                "y": 2.31,
+                "z": -0.06
+              },
+              "components": [
+                {
+                  "type": "PhysicsComponent",
+                  "collider": {
+                    "type": "box",
+                    "x": 0.32,
+                    "y": 0.46,
+                    "z": 0.1
+                  },
+                  "body": { "type": "static" }
+                }
+              ]
+            },
+            {
+              "name": "TargetShoulders",
+              "position": {
+                "x": -0.05,
+                "y": 1.87,
+                "z": -0.06
+              },
+              "components": [
+                {
+                  "type": "PhysicsComponent",
+                  "collider": {
+                    "type": "box",
+                    "x": 0.84,
+                    "y": 0.42,
+                    "z": 0.1
+                  },
+                  "body": { "type": "static" }
+                }
+              ]
+            },
+            {
+              "name": "TargetBody",
+              "position": {
+                "x": 0,
+                "y": 1.27,
+                "z": -0.06
+              },
+              "components": [
+                {
+                  "type": "PhysicsComponent",
+                  "collider": {
+                    "type": "box",
+                    "x": 0.62,
+                    "y": 0.78,
+                    "z": 0.1
+                  },
+                  "body": { "type": "static" }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "FragGrenade_1",
           "type": "Grenade",
           "grenadeName": "FragGrenade",

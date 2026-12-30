@@ -12,6 +12,11 @@ by Alex Kulbitsky on Udemy.
   ["Sten Gun(Machine Carbine)"](https://sketchfab.com/3d-models/sten-gunmachine-carbine-f61b01edd0e74cd8bd6217a3b2e6afb4)
   by [BadassCreeper](https://sketchfab.com/badasscreeper),
   licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+- `shooting_range_target/scene.gltf`: This work is based on
+  ["Shooting Range Target"](https://sketchfab.com/3d-models/shooting-range-target-bdc995c9e3c8494fbffb7f5758a8567a)
+  by [AJ](https://sketchfab.com/ArneJans),
+  licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+- `low_poly_swat/swat.glb`: [SWAT](https://poly.pizza/m/Btfn3G5Xv4) by Quaternius (CC0)
 
 ### Textures
 - `checker_dark.png`, `checker_light.png`: from
