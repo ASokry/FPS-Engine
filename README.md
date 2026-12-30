@@ -70,6 +70,14 @@ by Alex Kulbitsky on Udemy.
 
 See `engine/thirdparty` for their licenses.
 
+## AI Disclosure
+AI coding tool (Claude) was used to help write and test code in this project,
+mainly the gameplay systems (guns, movement, scenes, and prefabs) and some engine
+features, such as skeletal animation. AI was also used to adjust the poses and
+animations of the gun models.
+
+The models, textures, fonts, and sounds come from the creators listed in Credits.
+
 ## License
 This project is for personal and educational use.
 
