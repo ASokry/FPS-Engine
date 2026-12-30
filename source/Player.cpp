@@ -403,7 +403,7 @@ void Player::CheckForInteraction(eng::InputManager& input)
 
 eng::InteractionComponent* Player::FindInteraction()
 {
-    const float maxDistance = 5.0f;
+    const float maxDistance = 3.0f;
     const float minDot = 0.8f; // within about 37 degrees of the center
 
     auto& physics = eng::Engine::GetInstance().GetPhysicsManager();

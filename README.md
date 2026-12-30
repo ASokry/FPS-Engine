@@ -1,5 +1,13 @@
 # FPS-Engine
 
+## Building (Windows)
+1. Install [CMake](https://cmake.org/download/) and add it to PATH.
+2. Install Visual Studio with the "Desktop development with C++" workload.
+3. Run `build.bat`. The first build takes a few minutes.
+4. Open `out/release/FPSGameEngine.exe`.
+
+You can also open the folder in Visual Studio and press the green play button.
+
 ## Credits
 
 ### Engine Foundation
