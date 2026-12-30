@@ -1,0 +1,11 @@
+Model Information:
+* title:	low-poly sniper rifle
+* source:	https://sketchfab.com/3d-models/low-poly-sniper-rifle-e06f2fadc3494de5b85c4d0ee40c639d
+* author:	Fermit0 (https://sketchfab.com/fermit04ka)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "low-poly sniper rifle" (https://sketchfab.com/3d-models/low-poly-sniper-rifle-e06f2fadc3494de5b85c4d0ee40c639d) by Fermit0 (https://sketchfab.com/fermit04ka) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

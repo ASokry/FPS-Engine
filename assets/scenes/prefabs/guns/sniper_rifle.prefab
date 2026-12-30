@@ -1,0 +1,97 @@
+{
+  "name": "SniperRifle",
+  "type": "Gun",
+  "prefabPath": "scenes/prefabs/guns/sniper_rifle.prefab",
+  "damage": 100,
+  "minDamage": 80,
+  "falloffStart": 60,
+  "falloffEnd": 120,
+  "range": 200,
+  "force": 150,
+  "fireRate": 200,
+  "fireMode": "manual",
+  "cycleTime": 1.0,
+  "hipSpread": 8.0,
+  "aimSpread": 0.0,
+  "recoilUp": 3.0,
+  "recoilSide": 0.5,
+  "reloadTime": 2.6,
+  "aimTime": 0.3,
+  "aimWhileCycling": false,
+  "mobility": 0.85,
+  "magazineSize": 5,
+  "maxReserveAmmo": 25,
+  "cycleAnimation": "bolt_slide",
+  "holdPosition": {
+    "x": 0.36,
+    "y": -0.42,
+    "z": -1.9
+  },
+  "muzzlePosition": {
+    "x": 0,
+    "y": 0.099,
+    "z": -1.945
+  },
+  "tracerMaterial": "materials/tracer.mat",
+  "hasScope": true,
+  "aimPosition": {
+    "x": 0,
+    "y": -0.261,
+    "z": -1.5
+  },
+  "aimFov": 15,
+  "bulletMesh": {
+    "type": "sphere",
+    "r": 0.05,
+    "sectors": 8,
+    "stacks": 8
+  },
+  "bulletMaterial": "materials/bullet.mat",
+  "components": [
+    {
+      "type": "PhysicsComponent",
+      "collider": {
+        "type": "box",
+        "x": 0.2,
+        "y": 0.74,
+        "z": 3.89
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 5,
+        "friction": 0.8
+      }
+    },
+    {
+      "type": "InteractionComponent",
+      "text": "Pick Up Sniper Rifle"
+    },
+    {
+      "type": "AudioComponent",
+      "audio": [
+        {
+          "name": "shoot",
+          "path": "audio/shoot.wav",
+          "volume": 3.0
+        }
+      ]
+    }
+  ],
+  "children": [
+    {
+      "name": "Model",
+      "type": "gltf",
+      "path": "models/sniper_rifle_low-poly/scene.gltf",
+      "position": {
+        "x": 0,
+        "y": -0.244,
+        "z": 1.021
+      },
+      "scale": {
+        "x": 0.44,
+        "y": 0.44,
+        "z": 0.44
+      }
+    }
+  ]
+}

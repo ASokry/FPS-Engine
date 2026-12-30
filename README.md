@@ -17,6 +17,24 @@ by Alex Kulbitsky on Udemy.
   by [AJ](https://sketchfab.com/ArneJans),
   licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
 - `low_poly_swat/swat.glb`: [SWAT](https://poly.pizza/m/Btfn3G5Xv4) by Quaternius (CC0)
+- `grenade/scene.gltf`: This work is based on
+  ["Grenade"](https://sketchfab.com/3d-models/grenade-0d3ae94a74b747c7b725479acdd4fea2)
+  by [DJMaesen](https://sketchfab.com/bumstrum),
+  licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+- `pistol_stylized_low_poly/scene.gltf`: This work is based on
+  ["Stylized Low Poly Botanic Pistol"](https://sketchfab.com/3d-models/stylized-low-poly-botanic-pistol-f175ca2168404919983af2b26fef4b9f)
+  by [commiessar](https://sketchfab.com/commiessar),
+  licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+  Modified: changed the resting pose.
+- `sniper_rifle_low-poly/scene.gltf`: This work is based on
+  ["low-poly sniper rifle"](https://sketchfab.com/3d-models/low-poly-sniper-rifle-e06f2fadc3494de5b85c4d0ee40c639d)
+  by [Fermit0](https://sketchfab.com/fermit04ka),
+  licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+- `shotgun_low_poly/scene.gltf`: This work is based on
+  ["Shotgun Low Poly Rigg"](https://sketchfab.com/3d-models/shotgun-low-poly-rigg-52c0593f63314bfe9a5027511ffb84fc)
+  by [Brocagames](https://sketchfab.com/Brocagames),
+  licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+  Modified: changed the resting pose, added shorter animations made from the originals.
 
 ### Textures
 - `checker_dark.png`, `checker_light.png`: from

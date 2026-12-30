@@ -20,6 +20,8 @@ set(PROJECT_SOURCE_FILES
   source/JumpPlatform.cpp
   source/BulletTracer.h
   source/BulletTracer.cpp
+  source/ScopeOverlay.h
+  source/ScopeOverlay.cpp
 )
 
 include_directories(engine/thirdparty/glew/include)

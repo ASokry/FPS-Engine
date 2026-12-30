@@ -180,20 +180,11 @@
           },
           "components": [
             {
-              "type": "MeshComponent",
-              "mesh": {
-                "type": "sphere",
-                "r": 0.2
-              },
-              "material": {
-                "path": "materials/bullet.mat"
-              }
-            },
-            {
               "type": "PhysicsComponent",
               "collider": {
-                "type": "sphere",
-                "r": 0.2
+                "type": "capsule",
+                "r": 0.14,
+                "h": 0.12
               },
               "body": {
                 "mass": 10,
@@ -203,7 +194,24 @@
             },
             {
               "type": "InteractionComponent",
-              "text": "Pick Up"
+              "text": "Pick Up Frag"
+            }
+          ],
+          "children": [
+            {
+              "name": "Model",
+              "type": "gltf",
+              "path": "models/grenade/scene.gltf",
+              "position": {
+                "x": 0,
+                "y": -0.065,
+                "z": 0
+              },
+              "scale": {
+                "x": 0.0235,
+                "y": 0.0235,
+                "z": 0.0235
+              }
             }
           ]
         },
@@ -218,20 +226,11 @@
           },
           "components": [
             {
-              "type": "MeshComponent",
-              "mesh": {
-                "type": "sphere",
-                "r": 0.2
-              },
-              "material": {
-                "path": "materials/bullet.mat"
-              }
-            },
-            {
               "type": "PhysicsComponent",
               "collider": {
-                "type": "sphere",
-                "r": 0.2
+                "type": "capsule",
+                "r": 0.14,
+                "h": 0.12
               },
               "body": {
                 "mass": 10,
@@ -241,7 +240,24 @@
             },
             {
               "type": "InteractionComponent",
-              "text": "Pick Up2"
+              "text": "Pick Up Frag2"
+            }
+          ],
+          "children": [
+            {
+              "name": "Model",
+              "type": "gltf",
+              "path": "models/grenade/scene.gltf",
+              "position": {
+                "x": 0,
+                "y": -0.065,
+                "z": 0
+              },
+              "scale": {
+                "x": 0.0235,
+                "y": 0.0235,
+                "z": 0.0235
+              }
             }
           ]
         },

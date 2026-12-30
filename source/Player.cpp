@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "Grenade.h"
 #include "Gun.h"
+#include "ScopeOverlay.h"
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <cmath>
@@ -18,7 +19,7 @@ void Player::Init()
     }
 
     m_grenades.emplace("FragGrenade", 0);
-    PickUpGun("scenes/prefabs/guns/sten_gun.prefab");
+    //PickUpGun("scenes/prefabs/guns/sten_gun.prefab");
 }
 
 void Player::Update(float deltaTime) 
@@ -28,6 +29,7 @@ void Player::Update(float deltaTime)
     UpdateStance(input);
     UpdateSprint(input, deltaTime);
     UpdateGunPose();
+    UpdateScope();
     UpdateRecoil(deltaTime);
     UpdateMoveSpeed();
 
@@ -69,9 +71,10 @@ Gun* Player::PickUpGun(const std::string& prefabPath)
     DropGun();
 
     const glm::quat noRotation(1.0f, 0.0f, 0.0f, 0.0f);
-    m_gun = m_scene->SpawnPrefab<Gun>(prefabPath, m_gunHoldPosition, noRotation, this);
+    m_gun = m_scene->SpawnPrefab<Gun>(prefabPath, glm::vec3(0.0f), noRotation, this);
     if (m_gun)
     {
+        m_gun->SetPosition(m_gun->GetStats().holdPosition);
         m_gun->SetHeld(true);
     }
     return m_gun;
@@ -86,17 +89,21 @@ void Player::DropGun()
 
     glm::vec3 eye = GetWorldPosition();
     glm::vec3 lookDir = m_rotation * glm::vec3(0.0f, 0.0f, -1.0f);
-    glm::vec3 pos = eye + m_rotation * m_gunHoldPosition;
+    const auto& stats = m_gun->GetStats();
+    glm::vec3 pos = eye + m_rotation * stats.holdPosition;
 
-    // Don't drop it through a wall
-    if (eng::Engine::GetInstance().GetPhysicsManager().Raycast(eye, pos))
+    // Don't drop it through a wall, pull it back until the muzzle is in front
+    glm::vec3 muzzle = pos + m_rotation * stats.muzzlePosition;
+    eng::RaycastHit hit;
+    if (eng::Engine::GetInstance().GetPhysicsManager().Raycast(eye, muzzle, hit))
     {
-        pos = eye;
+        pos = hit.position + lookDir * (stats.muzzlePosition.z - 0.1f);
     }
 
     if (auto dropped = m_scene->SpawnPrefab<Gun>(m_gun->GetPrefabPath(), pos, m_rotation, m_parent))
     {
         dropped->SetAmmo(m_gun->GetAmmo(), m_gun->GetReserveAmmo());
+        dropped->SetNeedsCycle(m_gun->NeedsCycle());
         if (auto physics = dropped->GetComponent<eng::PhysicsComponent>())
         {
             physics->GetRigidBody()->ApplyImpulse(lookDir * 15.0f);
@@ -162,8 +169,8 @@ void Player::UpdateSprint(eng::InputManager& input, float deltaTime)
     bool canSprint = onGround || m_isSprinting; // can't start in the air, but a jump doesn't stop it
     m_isSprinting = sprintPressed && forward && standing && canSprint && m_sprintDelay <= 0.0f;
 
-    // Keep the gun up while reloading, so the animation is visible
-    bool lowerGun = m_isSprinting && !(m_gun && m_gun->IsReloading());
+    // Keep the gun up while reloading or working the bolt, so the animation is visible
+    bool lowerGun = m_isSprinting && !(m_gun && (m_gun->IsReloading() || m_gun->IsCycling()));
     float step = deltaTime / m_sprintTime;
     m_sprintAmount = std::clamp(m_sprintAmount + (lowerGun ? step : -step), 0.0f, 1.0f);
 }
@@ -178,17 +185,43 @@ void Player::UpdateGunPose()
     float aim = glm::smoothstep(0.0f, 1.0f, m_aimAmount);
     float sprint = glm::smoothstep(0.0f, 1.0f, m_sprintAmount) * (1.0f - aim);
 
-    glm::vec3 position = glm::mix(m_gunHoldPosition, m_gun->GetStats().aimPosition, aim);
-    m_gun->SetPosition(glm::mix(position, m_gunSprintPosition, sprint));
+    const auto& stats = m_gun->GetStats();
+    glm::vec3 position = glm::mix(stats.holdPosition, stats.aimPosition, aim);
+    position = glm::mix(position, stats.holdPosition + m_gunSprintOffset, sprint);
+    if (IsScoped())
+    {
+        // Out of view instead of hidden, so its animations keep playing
+        position.y -= 1.0f;
+    }
+    m_gun->SetPosition(position);
 
     const glm::quat noRotation(1.0f, 0.0f, 0.0f, 0.0f);
     m_gun->SetRotation(glm::slerp(noRotation, m_gunSprintRotation, sprint));
 }
 
+void Player::UpdateScope()
+{
+    if (!m_scopeOverlay)
+    {
+        if (auto scopeObject = m_scene->FindObjectByName("ScopeOverlay"))
+        {
+            m_scopeOverlay = scopeObject->GetComponent<ScopeOverlay>();
+        }
+    }
+    if (m_scopeOverlay)
+    {
+        m_scopeOverlay->SetVisible(IsScoped());
+    }
+}
+
+bool Player::IsScoped() const
+{
+    return m_gun && m_gun->GetStats().hasScope && m_aimAmount >= 1.0f;
+}
 
 void Player::UpdateAim(eng::InputManager& input, float deltaTime)
 {
-    bool aiming = m_gun && !m_gun->IsReloading() && input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT);
+    bool aiming = m_gun && m_gun->CanAim() && input.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT);
     if (!aiming && m_aimAmount <= 0.0f)
     {
         return;

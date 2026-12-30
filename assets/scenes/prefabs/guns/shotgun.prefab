@@ -1,0 +1,107 @@
+{
+  "name": "Shotgun",
+  "type": "Gun",
+  "prefabPath": "scenes/prefabs/guns/shotgun.prefab",
+  "pellets": 8,
+  "damage": 18,
+  "minDamage": 4,
+  "falloffStart": 6,
+  "falloffEnd": 20,
+  "range": 50,
+  "force": 15,
+  "fireRate": 200,
+  "fireMode": "manual",
+  "cycleTime": 0.5,
+  "hipSpread": 4.5,
+  "aimSpread": 3.0,
+  "recoilUp": 3.0,
+  "recoilSide": 0.6,
+  "reloadTime": 0.5,
+  "loadsShells": true,
+  "reloadStartTime": 0.25,
+  "reloadEndTime": 0.3,
+  "aimTime": 0.2,
+  "aimWhileCycling": true,
+  "mobility": 0.95,
+  "magazineSize": 6,
+  "maxReserveAmmo": 30,
+  "reloadAnimation": "reload_shell",
+  "cycleAnimation": "pump",
+  "holdPosition": {
+    "x": 0.5,
+    "y": -0.48,
+    "z": -1.9
+  },
+  "muzzlePosition": {
+    "x": 0,
+    "y": 0.225,
+    "z": -1.442
+  },
+  "tracerMaterial": "materials/tracer.mat",
+  "aimPosition": {
+    "x": 0,
+    "y": -0.313,
+    "z": -1.4
+  },
+  "aimFov": 50,
+  "bulletMesh": {
+    "type": "sphere",
+    "r": 0.03,
+    "sectors": 8,
+    "stacks": 8
+  },
+  "bulletMaterial": "materials/bullet.mat",
+  "components": [
+    {
+      "type": "PhysicsComponent",
+      "collider": {
+        "type": "box",
+        "x": 0.19,
+        "y": 0.54,
+        "z": 2.88
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 5,
+        "friction": 0.8
+      }
+    },
+    {
+      "type": "InteractionComponent",
+      "text": "Pick Up Shotgun"
+    },
+    {
+      "type": "AudioComponent",
+      "audio": [
+        {
+          "name": "shoot",
+          "path": "audio/shoot.wav",
+          "volume": 3.0
+        }
+      ]
+    }
+  ],
+  "children": [
+    {
+      "name": "Model",
+      "type": "gltf",
+      "path": "models/shotgun_low_poly/scene.gltf",
+      "position": {
+        "x": 0,
+        "y": 0.225,
+        "z": 0.082
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.7071068,
+        "z": 0,
+        "w": 0.7071068
+      },
+      "scale": {
+        "x": 1.1,
+        "y": 1.1,
+        "z": 1.1
+      }
+    }
+  ]
+}

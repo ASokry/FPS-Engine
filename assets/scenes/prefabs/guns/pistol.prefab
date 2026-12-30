@@ -1,0 +1,91 @@
+{
+  "name": "Pistol",
+  "type": "Gun",
+  "prefabPath": "scenes/prefabs/guns/pistol.prefab",
+  "damage": 35,
+  "minDamage": 20,
+  "falloffStart": 10,
+  "falloffEnd": 30,
+  "range": 100,
+  "force": 50,
+  "fireRate": 450,
+  "fireMode": "semi",
+  "hipSpread": 3.0,
+  "aimSpread": 0.0,
+  "recoilUp": 1.5,
+  "recoilSide": 0.3,
+  "reloadTime": 2.2,
+  "aimTime": 0.15,
+  "mobility": 1.1,
+  "magazineSize": 12,
+  "maxReserveAmmo": 48,
+  "shootAnimation": "Pistol_Fire",
+  "reloadAnimation": "Pistol_Reload",
+  "muzzlePosition": {
+    "x": 0,
+    "y": 0.137,
+    "z": -0.332
+  },
+  "tracerMaterial": "materials/tracer.mat",
+  "aimPosition": {
+    "x": 0,
+    "y": -0.225,
+    "z": -0.8
+  },
+  "aimFov": 45,
+  "bulletMesh": {
+    "type": "sphere",
+    "r": 0.05,
+    "sectors": 8,
+    "stacks": 8
+  },
+  "bulletMaterial": "materials/bullet.mat",
+  "components": [
+    {
+      "type": "PhysicsComponent",
+      "collider": {
+        "type": "box",
+        "x": 0.142,
+        "y": 0.45,
+        "z": 0.663
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 5,
+        "friction": 0.8
+      }
+    },
+    {
+      "type": "InteractionComponent",
+      "text": "Pick Up Pistol"
+    },
+    {
+      "type": "AudioComponent",
+      "audio": [
+        {
+          "name": "shoot",
+          "path": "audio/shoot.wav",
+          "volume": 3.0
+        }
+      ]
+    }
+  ],
+  "children": [
+    {
+      "name": "Model",
+      "type": "gltf",
+      "path": "models/pistol_stylized_low_poly/scene.gltf",
+      "position": {
+        "x": -0.403,
+        "y": 0.272,
+        "z": 1.541
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.99965,
+        "z": 0,
+        "w": -0.02644
+      }
+    }
+  ]
+}

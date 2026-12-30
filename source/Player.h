@@ -4,6 +4,8 @@
 #include <string>
 
 class Gun;
+class ScopeOverlay;
+
 class Player : public eng::GameObject
 {
 	GAMEOBJECT(Player)
@@ -19,6 +21,8 @@ private:
 	void UpdateStance(eng::InputManager& input);
 	void UpdateSprint(eng::InputManager& input, float deltaTime);
 	void UpdateGunPose();
+	void UpdateScope();
+	bool IsScoped() const;
 
 	void UpdateAim(eng::InputManager& input, float deltaTime);
 	void UpdateRecoil(float deltaTime);
@@ -38,7 +42,7 @@ private:
 	eng::CameraComponent* m_cameraComponent = nullptr;
 	eng::PlayerControllerComponent* m_playerControllerComponent = nullptr;
 
-	glm::vec3 m_gunSprintPosition = glm::vec3(0.34f, -0.5f, -1.3f);
+	glm::vec3 m_gunSprintOffset = glm::vec3(0.0f, -0.25f, 0.01f);
 	glm::quat m_gunSprintRotation = glm::quat(glm::radians(glm::vec3(-15.0f, 45.0f, 0.0f)));
 
 	float m_crouchMoveScale = 0.6f;
@@ -54,7 +58,7 @@ private:
 	bool m_sprintHeld = false;
 
 	Gun* m_gun = nullptr;
-	glm::vec3 m_gunHoldPosition = glm::vec3(0.34f, -0.25f, -1.31f);
+	ScopeOverlay* m_scopeOverlay = nullptr;
 	eng::TextComponent* m_ammoText = nullptr;
 
 	float m_aimAmount = 0.0f;    // 0 = at the hip, 1 = fully aimed

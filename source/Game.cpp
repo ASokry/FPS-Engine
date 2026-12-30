@@ -5,6 +5,7 @@
 #include "ImpactMarker.h"
 #include "JumpPlatform.h"
 #include "Player.h"
+#include "ScopeOverlay.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 
@@ -16,11 +17,12 @@ void Game::RegisterTypes()
     Grenade::Register();
     JumpPlatform::Register();
     BulletTracer::Register();
+    ScopeOverlay::Register();
 }
 
 bool Game::Init()
 {
-    auto scene = eng::Scene::Load("scenes/scene.sc");
+    auto scene = eng::Scene::Load("scenes/shooting_range.sc");
     if (!scene)
     {
         std::cerr << "Failed to load scenes/scene.sc" << std::endl;
