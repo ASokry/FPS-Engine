@@ -1,5 +1,10 @@
 # FPS-Engine
 
+FPS-Engine is a C++ and OpenGL game engine for making first-person shooters.
+It has physics, skeletal animation, 3D audio, and scenes and prefabs you can edit as JSON.
+The included shooting range demo lets you try out different guns with automatic, semi-auto,
+bolt-action and pump-action firing, plus aiming down sights, recoil and shell-by-shell reloading.
+
 ## Instructions (Windows)
 1. Install [CMake](https://cmake.org/download/) and add it to PATH.
 2. Install Visual Studio with the "Desktop development with C++" workload.
@@ -64,3 +69,14 @@ by Alex Kulbitsky on Udemy.
   (www.freetype.org). All rights reserved.
 
 See `engine/thirdparty` for their licenses.
+
+## License
+This project is for personal and educational use.
+
+- You may use, modify and share the code for personal or educational projects,
+  as long as you credit this repo and the original course (see Credits).
+- Commercial use is not allowed without permission. Parts of the engine are adapted
+  from Alex Kulbitsky's course, so those parts need his permission too.
+- Third-party libraries and assets keep their own licenses.
+
+The code is provided as is, without any warranty.

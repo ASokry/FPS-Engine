@@ -1,0 +1,14 @@
+FPS-Engine License
+
+This project is for personal and educational use.
+
+- You may use, modify and share the code for personal or educational projects,
+  as long as you credit this repo (https://github.com/ASokry/FPS-Engine) and the
+  original course: "Game Engine Development with C++ and OpenGL" by Alex Kulbitsky
+  (https://www.udemy.com/course/game-engine-development-with-c-and-opengl/).
+- Commercial use is not allowed without permission. Parts of the engine are adapted
+  from Alex Kulbitsky's course, so those parts need his permission too.
+- Third-party libraries and assets keep their own licenses. See the Credits in
+  README.md and the engine/thirdparty folder.
+
+The code is provided as is, without any warranty.
