@@ -77,7 +77,7 @@ namespace eng
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-		m_window = glfwCreateWindow(width, height, "FPS Engine Project", nullptr, nullptr);
+		m_window = glfwCreateWindow(width, height, "FPS Game Engine", nullptr, nullptr);
 
 		if (m_window == nullptr)
 		{
