@@ -1,6 +1,7 @@
 #pragma once
 #include "scene/Component.h"
 #include <functional>
+#include <vector>
 
 namespace eng
 {
@@ -8,6 +9,9 @@ namespace eng
 	{
 		COMPONENT(HealthComponent)
 	public:
+		~HealthComponent();
+
+		void Init() override;
 		void LoadProperties(const nlohmann::json& json) override;
 
 		void TakeDamage(float amount, GameObject* source = nullptr);
@@ -16,6 +20,8 @@ namespace eng
 		float GetHealth() const;
 		float GetMaxHealth() const;
 		bool IsDead() const;
+
+		static std::vector<HealthComponent*>& GetAll();
 
 		std::function<void(float, GameObject*)> onDamaged;
 		std::function<void(GameObject*)> onDeath;

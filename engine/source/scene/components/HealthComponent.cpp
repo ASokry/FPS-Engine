@@ -4,6 +4,17 @@
 
 namespace eng
 {
+	HealthComponent::~HealthComponent()
+	{
+		auto& all = GetAll();
+		all.erase(std::remove(all.begin(), all.end(), this), all.end());
+	}
+
+	void HealthComponent::Init()
+	{
+		GetAll().push_back(this);
+	}
+
 	void HealthComponent::LoadProperties(const nlohmann::json& json)
 	{
 		m_maxHealth = json.value("maxHealth", m_maxHealth);
@@ -60,5 +71,11 @@ namespace eng
 	bool HealthComponent::IsDead() const
 	{
 		return m_health <= 0.0f;
+	}
+
+	std::vector<HealthComponent*>& HealthComponent::GetAll()
+	{
+		static std::vector<HealthComponent*> all;
+		return all;
 	}
 }

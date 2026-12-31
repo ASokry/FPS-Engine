@@ -862,6 +862,10 @@
                 "type": "static",
                 "friction": 0.8
               }
+            },
+            {
+              "type": "HealthComponent",
+              "maxHealth": 100
             }
           ],
           "children": [
